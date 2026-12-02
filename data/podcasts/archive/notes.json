@@ -1,6 +1,93 @@
 {
   "records": [
     {
+      "id": 1777873618112,
+      "title": "股癌 EP657",
+      "created_at": "2026-05-04T05:46:58.112Z",
+      "analysis": {
+        "episode": "EP657",
+        "date": "2026-04-29",
+        "source": "股癌",
+        "summary": [
+          "拉積盤劇本進行中但台積電沒有續攻，資金在台積電還是中小股不確定",
+          "旺宏老闆表態超級利多，記憶體產品線全面漲價",
+          "被動元件台股落後海外很久，建議直接買日美股被動元件",
+          "EMIB封裝良率達90%可量產，愛普、欣興、鈦昇是概念股",
+          "Meta簽AWS Graviton5大單，CPU題材持續，嘉澤買一點、群聯站回季線買入"
+        ],
+        "tickers": [
+          {
+            "name": "嘉澤",
+            "context": "CPU socket，買一點",
+            "stance": "bullish"
+          },
+          {
+            "name": "群聯",
+            "context": "站回季線買入，跌破季線停損",
+            "stance": "bullish"
+          },
+          {
+            "name": "旺宏",
+            "context": "老闆表態超級利多，記憶體全面漲價",
+            "stance": "bullish"
+          },
+          {
+            "name": "被動元件族群",
+            "context": "台股落後海外太久，建議直接買日美股",
+            "stance": "bullish"
+          },
+          {
+            "name": "欣興",
+            "context": "EMIB封裝概念股，CPU都佔有一席之地",
+            "stance": "bullish"
+          },
+          {
+            "name": "鈦昇",
+            "context": "EMIB封裝概念股",
+            "stance": "bullish"
+          },
+          {
+            "name": "愛普",
+            "context": "供應IPD埋電容，EMIB概念股",
+            "stance": "bullish"
+          },
+          {
+            "name": "聯發科",
+            "context": "EMIB良率改善，相當強勢",
+            "stance": "bullish"
+          },
+          {
+            "name": "台積電 TSM",
+            "context": "投信買但外資賣壓制，拉積盤劇本未明確續攻",
+            "stance": "neutral"
+          },
+          {
+            "name": "光通族群",
+            "context": "拉積盤時資金被抽走，一堆出現跌停",
+            "stance": "neutral"
+          }
+        ],
+        "themes": [
+          "拉積盤劇本進行中",
+          "記憶體漲價",
+          "EMIB封裝良率",
+          "CPU持續",
+          "Meta AWS Graviton5",
+          "資金流向判斷"
+        ],
+        "market_view": "盤面膠著，資金流向難判斷。台積電拉積盤劇本未明確，記憶體和被動元件又動起來。基本面好的標的很多，關鍵是資金要去哪裡。",
+        "sentiment": "neutral",
+        "sentiment_reason": "拉積盤劇本不明確，資金在台積電還是中小股之間游移，整體謹慎中性",
+        "quotes": [
+          "我覺得人比鬼可怕",
+          "若有一個產品會顛覆大家的想像，高機會就是會受到迎頭痛擊的",
+          "有錢人家的小孩為什麼做什麼都比較會，因為人家沒有後顧之憂"
+        ],
+        "portfolio_advice": "嘉澤小部位買入，群聯站回季線可考慮。被動元件台股太慢可考慮日美股ETF。台積電拉積盤劇本觀察中，0050繼續放著。零壹繼續等反彈。",
+        "type": "podcast"
+      }
+    },
+    {
       "id": 1777254365308,
       "title": "股癌EP656",
       "created_at": "2026-04-27T01:46:05.308Z",

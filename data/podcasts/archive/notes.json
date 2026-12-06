@@ -1,6 +1,83 @@
 {
   "records": [
     {
+      "id": 1777873973389,
+      "title": "股癌 EP658",
+      "created_at": "2026-05-04T05:52:53.389Z",
+      "analysis": {
+        "episode": "EP658",
+        "date": "2026-05-01",
+        "source": "股癌",
+        "summary": [
+          "四月漲勢太瘋狂，回檔可能五月或六月，枕戈待旦準備度過難關",
+          "SaaS軟體股可能是下一波輪動族群，NET、CRWD、PLTR是抄底首選",
+          "聯發科英特爾EMIB封裝進展，TPU V8/V9分工確認，發哥是相對安全避風港",
+          "老黃校正回歸：AI不會讓工程師消失，而是加速過程，工程師仍需扛責任",
+          "操作日記：無，放著飛"
+        ],
+        "tickers": [
+          {
+            "name": "NET Cloudflare",
+            "context": "抄底首選之一，SaaS下一波輪動",
+            "stance": "bullish"
+          },
+          {
+            "name": "CRWD CrowdStrike",
+            "context": "抄底首選之一，SaaS下一波輪動",
+            "stance": "bullish"
+          },
+          {
+            "name": "PLTR Palantir",
+            "context": "抄底首選之一，SaaS下一波輪動",
+            "stance": "bullish"
+          },
+          {
+            "name": "聯發科",
+            "context": "EMIB封裝進展，TPU V8/V9受惠，相對安全避風港，EPS共識八折約320",
+            "stance": "bullish"
+          },
+          {
+            "name": "英特爾 INTC",
+            "context": "噴到看不懂，不加碼，有機會可能丟出來",
+            "stance": "neutral"
+          },
+          {
+            "name": "台積電 TSM",
+            "context": "放著飛，TPU V9前段繼續受惠",
+            "stance": "bullish"
+          },
+          {
+            "name": "Adobe",
+            "context": "初階應用被AI搶走，估值下修合理",
+            "stance": "bearish"
+          },
+          {
+            "name": "Salesforce CRM",
+            "context": "中立，創辦人導入Agentforce有機會",
+            "stance": "neutral"
+          }
+        ],
+        "themes": [
+          "四月瘋狂行情回檔預警",
+          "SaaS輪動",
+          "EMIB封裝進展",
+          "工程師復甦",
+          "軟體股下一波",
+          "枕戈待旦"
+        ],
+        "market_view": "四月漲勢太瘋狂難以維持，五到六月可能出現回檔。SaaS軟體股可能是下一波輪動方向。聯發科是相對安全的避風港。枕戈待旦，準備好現金等待機會。",
+        "sentiment": "neutral",
+        "sentiment_reason": "操作日記無動作，放著飛，但對後市保持謹慎，預期回檔，整體中性偏保守",
+        "quotes": [
+          "價格跟味道是輔助，重點是在對的時間跟對的人喝",
+          "歌本身就是非常好的載體，甚至會到某一些地方刻意去放一些歌，然後去把回憶寫在那一邊",
+          "不要用零和的思維去看事情，AI創造了以前不曾有的工作缺"
+        ],
+        "portfolio_advice": "放著飛是現在最好的策略。手上保留現金等回檔，五六月可能有機會。SaaS族群NET、CRWD、PLTR等回檔再考慮。0050和VOO繼續放不動。零壹繼續等反彈訊號。",
+        "type": "podcast"
+      }
+    },
+    {
       "id": 1777873618112,
       "title": "股癌 EP657",
       "created_at": "2026-05-04T05:46:58.112Z",

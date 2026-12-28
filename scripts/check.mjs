@@ -20,11 +20,19 @@ try {
 } catch (e) { bad('載入失敗：' + e.message); }
 
 console.log('\n[2] 前端檔案');
-for (const f of ['index.html', 'prompts.js', '.nojekyll']) {
+for (const f of ['index.html', 'stocks.html', 'core.js', 'prompts.js', '.nojekyll']) {
   fs.existsSync(path.join(ROOT, f)) ? ok(f) : bad(f + ' 不存在');
 }
 const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 html.includes('src="prompts.js"') ? ok('index.html 有載入 prompts.js') : bad('index.html 沒有載入 prompts.js');
+for (const f of ['index.html', 'stocks.html']) {
+  fs.readFileSync(path.join(ROOT, f), 'utf8').includes('src="core.js"') ? ok(f + ' 有載入 core.js') : bad(f + ' 沒有載入 core.js');
+}
+try {
+  const { calc } = require('../core.js');
+  const rec = calc({ price: 100, ma20: 98, volume: 100, avgVol: 100, pe: 15 }).rec;
+  rec === '建議進場' ? ok('core.js 評分正常') : bad('core.js 評分結果不符：' + rec);
+} catch (e) { bad('core.js 載入失敗：' + e.message); }
 /\/api\//.test(html) ? bad('index.html 還殘留 /api/ 呼叫') : ok('沒有殘留的 /api/ 呼叫');
 
 console.log('\n[3] 資料檔');

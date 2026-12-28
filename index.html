@@ -114,6 +114,8 @@
   /* ── Views ── */
   .view { display: none; flex: 1; overflow-y: auto; }
   .view.on { display: block; }
+  #stocks-frame { display: block; width: 100%; height: calc(100vh - 54px); height: calc(100dvh - 54px); border: 0; }
+  body.stocks-on aside, body.stocks-on .mob-hist-btn { display: none; }
 
   /* ── Input view ── */
   .iview { max-width: 740px; padding: 24px; display: flex; flex-direction: column; gap: 20px; }
@@ -415,6 +417,7 @@
   <nav class="htabs">
     <button class="htab"     onclick="gotoView('input',this)">輸入筆記</button>
     <button class="htab on"  onclick="gotoView('dash',this)">統計儀表板</button>
+    <button class="htab"     onclick="gotoView('stocks',this)">選股</button>
     <button class="gear" id="gearbtn" onclick="openSettings()" title="GitHub 連線設定">⚙</button>
   </nav>
 </header>
@@ -529,10 +532,16 @@
     </div>
   </div>
 
+  <!-- 選股工具：獨立頁面用 iframe 嵌入，樣式與變數互不干擾，localStorage 仍共用 -->
+  <div class="view" id="view-stocks">
+    <iframe id="stocks-frame" title="選股分析工具"></iframe>
+  </div>
+
 </div>
 </div>
 
 <script src="prompts.js"></script>
+<script src="core.js"></script>
 <script>
 const SENT_LABEL  = { bullish:'可以考慮 📈', bearish:'小心觀望 📉', neutral:'繼續觀察 ➡️' };
 const SENT_BADGE  = { bullish:'bb', bearish:'br', neutral:'by' };
@@ -660,7 +669,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('prompt-box').textContent = PROMPT_PODCAST;
   refreshGhState();
   await loadHistory();
-  // 預設停在統計儀表板（股癌筆記已自動抓，輸入頁不常用）
+  // 預設停在統計儀表板
   if (document.getElementById('view-dash').classList.contains('on')) buildDash();
 });
 
@@ -752,6 +761,11 @@ function gotoView(name, btn) {
   document.querySelectorAll('.htab').forEach(b => b.classList.remove('on'));
   document.getElementById('view-' + name).classList.add('on');
   btn.classList.add('on');
+  document.body.classList.toggle('stocks-on', name === 'stocks');
+  if (name === 'stocks') {
+    const f = document.getElementById('stocks-frame');
+    if (!f.getAttribute('src')) f.src = 'stocks.html';
+  }
   if (name === 'dash') buildDash();
 }
 
@@ -984,13 +998,7 @@ function renderResult(rec) {
     </div>`;
 }
 
-// ── 儀表板顯示門檻（想調鬆緊改這裡就好）──────────────────────────────────────
-const MT_WINDOW_DAYS     = 30;   // 中期趨勢視窗
-const MT_MIN_MENTIONS    = 2;    // 視窗內至少被提到幾次才納入
-const MT_MIN_DIRECTIONAL = 2;    // 至少要有幾次多／空表態才判方向（neutral 不算）
-const MT_STRONG_RATIO    = 0.7;  // 持續看好／持續壓制門檻
-const MT_TURN_LO         = 0.4;  // 開始轉向區間下限
-const MT_TURN_HI         = 0.6;  // 開始轉向區間上限
+// ── 儀表板顯示數量（趨勢判定門檻 MT_* 在 core.js）──────────────────────────────────────
 const MT_VISIBLE         = 10;   // 中期趨勢每個區塊預設顯示幾個
 const FREQ_TOP           = 20;   // 標的出現頻率取前幾名
 const FREQ_VISIBLE       = 10;   // 其中預設顯示幾個
@@ -1336,111 +1344,6 @@ function intersectTickers(pods, inds, idx) {
     .sort((x, y) => y.count - x.count);
 }
 
-function buildWatchData(recs, idx) {
-  idx = idx || buildTkIndex(recs);
-  const LEVERAGE = new Set(['tqqq','sqqq','正2','00631l','00632r','upro','spxl','tecl','fngu','soxl','0050正2']);
-  const negKw = /壓制|風險|下跌|看空|擔心|地緣|戰爭|不確定|警示|避開|利空/;
-  const posKw = /看好|看多|布局|加碼|機會|上漲|受惠|強勢|偏多|觀察買進|買進/;
-  const buyKw = /繼續|加碼|分批|買入|買進|定投|持有|佈局|布局|觀察買進|觀察/;
-  const now7  = new Date(Date.now() -  7 * 86400000);
-  const now30 = new Date(Date.now() - MT_WINDOW_DAYS * 86400000);
-
-  const isLev = (key, raw) => {
-    const code = key.startsWith('tk:') ? key.slice(3).toLowerCase() : '';
-    return (code && LEVERAGE.has(code)) || LEVERAGE.has((raw || '').toLowerCase());
-  };
-
-  const adviceBuySet = new Set();
-  recs.forEach(r => {
-    const advice = r.analysis?.portfolio_advice || '';
-    if (!advice) return;
-    const lines = advice.split(/[\n。；;]+/);
-    (r.analysis?.tickers || []).forEach(t => {
-      const r2 = tkResolve(t.name, idx);
-      if (!r2) return;
-      const probe = (t.name || '').replace(/[\s　]/g, '').slice(0, 2);
-      if (!probe) return;
-      const matchLines = lines.filter(l => l.includes(probe));
-      if (matchLines.some(l => buyKw.test(l))) adviceBuySet.add(r2.key);
-    });
-  });
-
-  const tkSeries = {};
-  recs.forEach(r => {
-    const recDate = r.analysis?.date ? new Date(r.analysis.date) : new Date(r.created_at);
-    const epSent  = r.analysis?.sentiment || 'neutral';
-    (r.analysis?.tickers || []).forEach(t => {
-      const r2 = tkResolve(t.name, idx);
-      if (!r2 || r2.isGroup) return;          // 族群跟個股分開計算，watch 區只看個股
-      if (isLev(r2.key, t.name)) return;
-      const ctx = t.context || '';
-      // 以筆記裡該標的自己的 stance 為準；只有缺欄位時才退回「整集情緒＋關鍵字」推測。
-      // （用整集情緒推個股會把空方訊號抹平：整集 bearish 的集數很少，但個股 bearish 不少）
-      let stance;
-      if (t.stance === 'bullish')      stance = 'bull';
-      else if (t.stance === 'bearish') stance = 'bear';
-      else if (t.stance === 'neutral') stance = 'neutral';
-      else if (epSent === 'bullish' || posKw.test(ctx)) stance = 'bull';
-      else if (epSent === 'bearish' || negKw.test(ctx)) stance = 'bear';
-      else stance = 'neutral';
-      if (!tkSeries[r2.key]) tkSeries[r2.key] = { display: r2.display, mentions: [] };
-      tkSeries[r2.key].mentions.push({ date: recDate, stance });
-    });
-  });
-
-  const st = { bull: [], bear: [], watch: [] };
-  Object.entries(tkSeries).forEach(([key, d]) => {
-    const w7 = d.mentions.filter(m => m.date >= now7);
-    if (!w7.length) return;
-    w7.sort((a, b) => b.date - a.date);
-    const bullN = w7.filter(m => m.stance === 'bull').length;
-    const bearN = w7.filter(m => m.stance === 'bear').length;
-    const isAdvBuy = adviceBuySet.has(key);
-    if (bullN > bearN)                   st.bull.push({ key, name: d.display });
-    else if (bearN > bullN && !isAdvBuy) st.bear.push(d.display);
-    else                                 st.watch.push(d.display);
-  });
-
-  // 中期趨勢：視窗內要夠常被提到，而且方向要夠一致才列進來。
-  // 比例的分母用「多＋空表態次數」而非總次數 —— neutral 只代表那集沒表態，
-  // 拿它稀釋比例會讓 6 多 1 空 2 中性（67%）這種明顯偏多的標的被 70% 門檻刷掉。
-  const mt = { bull: [], bear: [], turn: [] };
-  Object.entries(tkSeries).forEach(([key, d]) => {
-    const name     = d.display;
-    const lev      = isLev(key, name);
-    const isAdvBuy = adviceBuySet.has(key);
-    const w30      = d.mentions.filter(m => m.date >= now30);
-    if (w30.length < MT_MIN_MENTIONS) return;
-
-    const bullN = w30.filter(m => m.stance === 'bull').length;
-    const bearN = w30.filter(m => m.stance === 'bear').length;
-    const directional = bullN + bearN;
-    if (directional < MT_MIN_DIRECTIONAL) return;   // 表態太少，方向不可信
-
-    const bullR = bullN / directional;
-    const row   = { key, name, bullN, bearN, total: w30.length, bullR };
-
-    if (bullR >= MT_STRONG_RATIO) {
-      mt.bull.push(row);
-    } else if (1 - bullR >= MT_STRONG_RATIO && !lev && !isAdvBuy) {
-      mt.bear.push(row);
-    } else if (bullR >= MT_TURN_LO && bullR <= MT_TURN_HI) {
-      mt.turn.push(row);
-    }
-  });
-  // 一律按視窗內出現次數排序，次數相同再比方向強度
-  const byMentions = k => (a, b) => b.total - a.total || b[k] - a[k];
-  mt.bull.sort(byMentions('bullN'));
-  mt.bear.sort(byMentions('bearN'));
-  mt.turn.sort((a, b) => b.total - a.total);
-
-  const mtBullKeys  = new Set(mt.bull.map(t => t.key));
-  const stBullConf  = st.bull.filter(t => mtBullKeys.has(t.key));
-  const stBullOther = st.bull.filter(t => !mtBullKeys.has(t.key));
-
-  return { st, mt, stBullConf, stBullOther };
-}
-
 function watchBlocksHtml({ st, mt, stBullConf, stBullOther }) {
   return `<div class="watch-grid">
     <div class="wblock">
@@ -1540,92 +1443,6 @@ function recentAdviceHtml(recs) {
 }
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
-// 標的解析：把「欣興」「3037」「欣興 3037」「欣興3037」視為同一個 key。
-// 族群類提法（族群／概念股／類股／供應鏈…）用獨立 key，避免污染個股統計。
-const TK_GENERIC = new Set([
-  '美股','台股','大盤','市場','整體','全球','亞洲','中國','美國','台灣',
-  '科技股','成長股','個股','族群','廠務設備股','中小型股','新興市場',
-  '美國房地產','美股科技巨頭','電子零組件',
-]);
-const TK_GROUP_RE = /(族群|概念股|類股|供應鏈|產業鏈|題材|龍頭|生態系|供應商|廠商|大盤|指數)/;
-const TK_TW_RE    = /(?<![A-Za-z\d])\d{4,6}[A-Z]?(?![A-Za-z\d])/g;
-const TK_US_RE    = /(?<![A-Za-z])[A-Z]{2,5}(?![A-Za-z])/g;
-const TK_ZH_RE    = /[一-龥]+/g;
-const TK_EN_RE    = /[A-Z][a-z]{2,}/g;
-const ZH_NOISE    = new Set(['族群','類股','概念股','供應鏈','產業鏈','題材','龍頭','生態系','供應商','廠商','推測']);
-
-function parseTk(name) {
-  const raw = (name || '').trim();
-  if (!raw) return null;
-  // 保留括號內容（提供更多線索），只把括號換成空白；去掉「推測」等標註詞。
-  const noise = new RegExp([...ZH_NOISE].join('|'), 'g');
-  const cleaned = raw
-    .replace(/[（(]/g, ' ').replace(/[)）]/g, ' ')
-    .replace(/\s+/g, ' ').trim();
-  if (!cleaned) return null;
-  const isGroup = TK_GROUP_RE.test(cleaned);
-  const tw  = (cleaned.match(TK_TW_RE) || []).map(s => s.toUpperCase());
-  const us  = (cleaned.match(TK_US_RE) || []).map(s => s.toUpperCase());
-  const zh  = (cleaned.match(TK_ZH_RE) || [])
-                .map(s => s.replace(noise, '').trim())
-                .filter(s => s.length >= 2);
-  const en  = (cleaned.match(TK_EN_RE) || []).filter(s => !us.includes(s.toUpperCase()));
-  return { raw, cleaned, isGroup, tw, us, zh, en };
-}
-
-function buildTkIndex(recs) {
-  const zhToCode = {}, enToCode = {}, codeToZh = {}, codeToEn = {};
-  (recs || []).forEach(r => {
-    (r.analysis?.tickers || []).forEach(t => {
-      const p = parseTk(t.name);
-      if (!p || p.isGroup) return;
-      const code = p.tw[0] || p.us[0];
-      if (!code) return;
-      const zh = p.zh[0];
-      const en = p.en[0];
-      if (zh) {
-        if (!zhToCode[zh]) zhToCode[zh] = code;
-        if (!codeToZh[code]) codeToZh[code] = zh;
-      }
-      if (en) {
-        const k = en.toLowerCase();
-        if (!enToCode[k]) enToCode[k] = code;
-        if (!codeToEn[code]) codeToEn[code] = en;
-      }
-    });
-  });
-  return { zhToCode, enToCode, codeToZh, codeToEn };
-}
-
-function tkResolve(name, idx) {
-  const p = parseTk(name);
-  if (!p) return null;
-  if (p.cleaned.length < 2) return null;
-  if (TK_GENERIC.has(p.cleaned)) return null;
-
-  if (p.isGroup) {
-    const tag = p.cleaned.replace(/\s+/g, '');
-    return { key: 'group:' + tag, display: p.cleaned, isGroup: true };
-  }
-
-  // 優先順序：台股代號 → 用中文名查到的代號 → US 代號 → 用英文名查到的代號。
-  // 中文名查表優先於 US 代號，避免「信XX電(推測信昌電)」這種情況把 "XX" 誤判成代號。
-  let code = p.tw[0];
-  if (!code && p.zh[0] && idx && idx.zhToCode[p.zh[0]]) code = idx.zhToCode[p.zh[0]];
-  if (!code) code = p.us[0];
-  if (!code && p.en[0] && idx && idx.enToCode[p.en[0].toLowerCase()]) code = idx.enToCode[p.en[0].toLowerCase()];
-
-  const zh = p.zh[0] || (code && idx && idx.codeToZh[code]) || '';
-  const en = p.en[0] || (code && idx && idx.codeToEn[code]) || '';
-
-  if (code) {
-    const display = zh ? `${zh} ${code}` : (en ? `${en} ${code}` : code);
-    return { key: 'tk:' + code, display, isGroup: false };
-  }
-  if (zh) return { key: 'zh:' + zh, display: zh, isGroup: false };
-  if (en) return { key: 'en:' + en.toLowerCase(), display: en, isGroup: false };
-  return { key: 'raw:' + p.cleaned.toLowerCase(), display: p.cleaned, isGroup: false };
-}
 function extractEPNum(title) {
   const m = title.match(/ep\.?\s*(\d+)/i) || title.match(/第\s*(\d+)\s*集/);
   return m ? parseInt(m[1]) : null;

@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>選股分析工具</title>
+<style>
+:root {
+  --bg: #f4f6f9; --bg2: #ffffff; --card: #ffffff; --card2: #f0f2f5;
+  --border: #dde1ea; --border2: #c5cad6; --text: #1a1d27; --text-dim: #5a6070;
+  --text-muted: #9ba3b4; --primary: #2d7ff9; --primary-bg: #e8f1fe;
+  --success: #18a057; --success-bg: #e6f6ee; --warn: #d97706; --warn-bg: #fef3e2;
+  --danger: #dc3545; --danger-bg: #fdecea; --r: 8px; --rl: 12px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang TC', 'Noto Sans TC', sans-serif;
+  font-size: 14px; min-height: 100vh; line-height: 1.5;
+}
+.header {
+  background: var(--bg2); border-bottom: 1px solid var(--border);
+  padding: 0 20px; display: flex; align-items: center;
+  position: sticky; top: 0; z-index: 200; height: 52px;
+}
+.logo { font-size: 15px; font-weight: 700; color: var(--primary); letter-spacing: -0.3px; margin-right: 24px; white-space: nowrap; }
+.tabs { display: flex; }
+.tab {
+  padding: 0 18px; height: 52px; display: flex; align-items: center;
+  background: none; border: none; border-bottom: 2px solid transparent;
+  color: var(--text-dim); cursor: pointer; font-size: 14px; font-weight: 500;
+  transition: color 0.15s, border-color 0.15s; white-space: nowrap;
+}
+.tab.active { color: var(--primary); border-bottom-color: var(--primary); }
+.tab:hover:not(.active) { color: var(--text); }
+.page { display: none; max-width: 1080px; margin: 0 auto; padding: 24px 16px 60px; }
+.page.active { display: block; }
+.two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
+@media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--rl); padding: 20px; }
+.card-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); margin-bottom: 14px; }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.fgrid.g1 { grid-template-columns: 1fr; }
+.fgrid.g3 { grid-template-columns: 1fr 1fr 1fr; }
+@media (max-width: 480px) {
+  .fgrid { grid-template-columns: 1fr; }
+  .fgrid.g3 { grid-template-columns: 1fr 1fr; }
+  .span2 { grid-column: span 1 !important; }
+}
+.span2 { grid-column: span 2; }
+.fg { display: flex; flex-direction: column; gap: 5px; }
+label { font-size: 12px; color: var(--text-dim); font-weight: 500; }
+input, select, textarea {
+  background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r);
+  color: var(--text); padding: 8px 11px; font-size: 14px; width: 100%;
+  outline: none; transition: border-color 0.15s; -webkit-appearance: none;
+}
+input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+input[readonly] { color: var(--text-dim); cursor: default; }
+textarea { resize: vertical; min-height: 60px; font-family: inherit; }
+select { cursor: pointer; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%237c8499' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+select option { background: var(--card2); }
+.hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+.btn {
+  padding: 9px 18px; border: none; border-radius: var(--r); cursor: pointer;
+  font-size: 13px; font-weight: 600; display: inline-flex; align-items: center;
+  gap: 5px; transition: opacity 0.15s, background 0.15s; white-space: nowrap;
+}
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-primary:hover { opacity: .85; }
+.btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost:hover { border-color: var(--border2); background: var(--border); }
+.btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger); }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-sm { padding: 5px 11px; font-size: 12px; }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
+.checks { display: flex; flex-direction: column; gap: 7px; margin-bottom: 16px; }
+.check-item {
+  display: flex; align-items: center; gap: 10px; padding: 9px 12px;
+  border-radius: var(--r); background: var(--bg2); border: 1px solid var(--border);
+}
+.check-item.pass { border-left: 3px solid var(--success); }
+.check-item.warn { border-left: 3px solid var(--warn); }
+.check-item.fail { border-left: 3px solid var(--danger); }
+.ch-icon { font-size: 14px; width: 18px; text-align: center; flex-shrink: 0; }
+.ch-label { font-size: 12px; color: var(--text-dim); flex: 1; }
+.ch-val { font-size: 12px; font-weight: 600; }
+.check-item.pass .ch-val { color: var(--success); }
+.check-item.warn .ch-val { color: var(--warn); }
+.check-item.fail .ch-val { color: var(--danger); }
+.rec-box { border-radius: var(--r); padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; border: 1px solid; }
+.rec-enter { background: var(--success-bg); border-color: var(--success); }
+.rec-watch { background: var(--warn-bg); border-color: var(--warn); }
+.rec-no { background: var(--danger-bg); border-color: var(--danger); }
+.rec-enter .rec-label { color: var(--success); }
+.rec-watch .rec-label { color: var(--warn); }
+.rec-no .rec-label { color: var(--danger); }
+.rec-label { font-size: 18px; font-weight: 800; }
+.rec-score { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+.price-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.pi { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 12px; }
+.pi-label { font-size: 11px; color: var(--text-muted); margin-bottom: 4px; }
+.pi-value { font-size: 18px; font-weight: 700; }
+.pi-sub { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+/* Watchlist layout */
+.list-toolbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; gap: 10px; flex-wrap: wrap; }
+.toolbar-actions { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+.filter-row:last-of-type { margin-bottom: 16px; }
+.fbtn { padding: 5px 13px; border-radius: 20px; border: 1px solid var(--border); background: none; color: var(--text-dim); cursor: pointer; font-size: 12px; font-weight: 500; transition: all 0.15s; }
+.fbtn.active { background: var(--primary-bg); border-color: var(--primary); color: var(--primary); }
+.fbtn:hover:not(.active) { color: var(--text); border-color: var(--border2); }
+.count-label { font-size: 12px; color: var(--text-muted); }
+/* Stock card */
+.stock-list { display: flex; flex-direction: column; gap: 10px; }
+.sc { background: var(--card); border: 1px solid var(--border); border-radius: var(--rl); overflow: hidden; transition: border-color 0.15s; }
+.sc:hover { border-color: var(--border2); }
+.sc.border-enter { border-left: 3px solid var(--success); }
+.sc.border-watch { border-left: 3px solid var(--warn); }
+.sc.border-no { border-left: 3px solid var(--danger); }
+.sc-head { padding: 14px 16px; display: flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
+.sc-name { font-weight: 700; font-size: 15px; }
+.sc-code { color: var(--text-dim); font-size: 12px; margin-left: 4px; }
+.sc-date { color: var(--text-muted); font-size: 11px; }
+.sc-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.sc-right { margin-left: auto; display: flex; align-items: center; gap: 10px; }
+.badge { padding: 3px 9px; border-radius: 20px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+.b-enter { background: var(--success-bg); color: var(--success); }
+.b-watch-r { background: var(--warn-bg); color: var(--warn); }
+.b-no { background: var(--danger-bg); color: var(--danger); }
+.b-s-obs { background: var(--primary-bg); color: var(--primary); }
+.b-s-in { background: var(--success-bg); color: var(--success); }
+.b-s-hold { background: #f3eeff; color: #7c3aed; }
+.b-s-out { background: var(--card2); color: var(--text-dim); }
+.b-s-drop { background: var(--danger-bg); color: var(--danger); }
+.b-group { background: var(--card2); color: var(--text-dim); border: 1px solid var(--border); }
+.chev { color: var(--text-muted); font-size: 11px; transition: transform 0.2s; flex-shrink: 0; }
+.chev.open { transform: rotate(180deg); }
+.sc-body { display: none; padding: 0 16px 16px; border-top: 1px solid var(--border); }
+.sc-body.open { display: block; }
+.detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 14px 0; }
+@media (max-width: 480px) { .detail-grid { grid-template-columns: 1fr 1fr; } }
+.di { background: var(--bg2); border-radius: var(--r); padding: 8px 10px; }
+.di-label { font-size: 10px; color: var(--text-muted); }
+.di-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+.notes-box { background: var(--bg2); border-radius: var(--r); padding: 9px 12px; font-size: 13px; color: var(--text-dim); margin-top: 10px; border-left: 3px solid var(--border2); }
+.record-box { background: var(--bg2); border-radius: var(--r); padding: 12px 14px; margin-top: 10px; }
+.record-title { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); margin-bottom: 10px; font-weight: 600; }
+.record-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ri-label { font-size: 11px; color: var(--text-muted); margin-bottom: 2px; }
+.ri-val { font-size: 14px; font-weight: 700; }
+.pos { color: var(--success); }
+.neg { color: var(--danger); }
+.sc-actions { display: flex; gap: 8px; flex-wrap: wrap; padding-top: 12px; border-top: 1px solid var(--border); margin-top: 12px; }
+/* Modal */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 1000; align-items: center; justify-content: center; padding: 16px; }
+.overlay.open { display: flex; }
+.modal { background: var(--card); border: 1px solid var(--border); border-radius: var(--rl); padding: 24px; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto; animation: popIn 0.15s ease; }
+@keyframes popIn { from { transform: scale(.96); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.modal-title { font-size: 16px; font-weight: 700; margin-bottom: 20px; }
+.modal-foot { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+.exit-summary { background: var(--bg2); border-radius: var(--r); padding: 10px 12px; font-size: 13px; margin-bottom: 16px; display: flex; gap: 16px; flex-wrap: wrap; }
+.exit-summary span { color: var(--text-dim); }
+.exit-summary strong { color: var(--text); }
+.empty { text-align: center; padding: 64px 20px; color: var(--text-muted); }
+.empty-icon { font-size: 42px; margin-bottom: 12px; }
+.empty-text { font-size: 15px; }
+.toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--card2); border: 1px solid var(--border2); border-radius: var(--r); padding: 10px 20px; font-size: 13px; font-weight: 500; z-index: 9999; transition: transform 0.25s cubic-bezier(.34,1.56,.64,1); pointer-events: none; white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,.5); }
+.toast.show { transform: translateX(-50%) translateY(0); }
+.placeholder-card { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 200px; color: var(--text-muted); gap: 10px; }
+.placeholder-card .icon { font-size: 40px; }
+/* Group list in modal */
+.group-row { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.group-row:last-child { border-bottom: none; }
+.group-row-name { flex: 1; font-size: 14px; }
+/* Star */
+.sc.sc-starred { border: 2px solid #f59e0b !important; }
+.star-btn { background: none; border: none; cursor: pointer; font-size: 15px; padding: 2px 4px; opacity: 0.25; transition: opacity 0.15s, transform 0.15s; line-height: 1; flex-shrink: 0; }
+.star-btn:hover { opacity: 0.6; transform: scale(1.2); }
+.star-btn.on { opacity: 1; }
+/* 筆記提及 */
+.b-note { background: var(--primary-bg); color: var(--primary); }
+.note-box { background: var(--bg2); border: 1px solid var(--border); border-radius: var(--r); padding: 10px 12px; margin-top: 10px; font-size: 12px; }
+.note-box .nt { font-weight: 700; margin-bottom: 4px; }
+.note-row { color: var(--text-dim); padding: 4px 0; border-top: 1px solid var(--border); }
+.sync-hint { font-size: 12px; color: var(--text-muted); margin-bottom: 12px; }
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="logo">📈 選股分析</div>
+  <nav class="tabs">
+    <button class="tab active" data-tab="new" onclick="switchTab('new')">新增分析</button>
+    <button class="tab" data-tab="list" onclick="switchTab('list')">觀察清單</button>
+  </nav>
+</header>
+
+<!-- ══════════════ 新增分析 ══════════════ -->
+<div id="page-new" class="page active">
+  <div class="two-col">
+    <div class="card">
+      <div class="card-title">股票基本資料</div>
+      <div class="fgrid">
+        <div class="fg"><label>股票名稱</label><input id="f-name" type="text" placeholder="華星光" oninput="liveCalc()"></div>
+        <div class="fg"><label>股票代號</label><input id="f-code" type="text" placeholder="4979" oninput="liveCalc()"></div>
+        <div class="fg"><label>分析日期</label><input id="f-date" type="date" oninput="liveCalc()"></div>
+        <div class="fg"><label>收盤價</label><input id="f-price" type="number" placeholder="0.00" step="0.01" min="0" oninput="liveCalc()"></div>
+        <div class="fg"><label>開盤價（選填，K線判斷用）</label><input id="f-open" type="number" placeholder="0.00" step="0.01" min="0" oninput="liveCalc()"></div>
+        <div class="fg">
+          <label>看盤時段</label>
+          <select id="f-session" onchange="liveCalc()">
+            <option value="">— 請選擇 —</option>
+            <option value="收盤後/盤前">收盤後/盤前（9:00 前）</option>
+            <option value="盤中">盤中（9:00～13:30）</option>
+            <option value="盤後">盤後（13:30 後）</option>
+          </select>
+        </div>
+        <div class="fg span2">
+          <label>群組分類</label>
+          <select id="f-group" onchange="liveCalc()">
+            <option value="">— 未分類 —</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="hr"></div>
+      <div class="card-title">均線</div>
+      <div class="fgrid g3">
+        <div class="fg"><label>MA5</label><input id="f-ma5" type="number" placeholder="0.00" step="0.01" min="0" oninput="liveCalc()"></div>
+        <div class="fg"><label>MA20</label><input id="f-ma20" type="number" placeholder="0.00" step="0.01" min="0" oninput="liveCalc()"></div>
+        <div class="fg"><label>MA60</label><input id="f-ma60" type="number" placeholder="0.00" step="0.01" min="0" oninput="liveCalc()"></div>
+      </div>
+
+      <div class="hr"></div>
+      <div class="card-title">成交量</div>
+      <div class="fgrid">
+        <div class="fg"><label>今日成交量（張）</label><input id="f-vol" type="number" placeholder="0" min="0" oninput="liveCalc()"></div>
+        <div class="fg"><label>20 日均量（張）</label><input id="f-avgvol" type="number" placeholder="0" min="0" oninput="liveCalc()"></div>
+      </div>
+
+      <div class="hr"></div>
+      <div class="card-title">評估指標</div>
+      <div class="fgrid">
+        <div class="fg"><label>本益比（倍）</label><input id="f-pe" type="number" placeholder="0" step="0.1" min="0" oninput="liveCalc()"></div>
+        <div class="fg">
+          <label>外資整體</label>
+          <select id="f-foreign" onchange="liveCalc()">
+            <option value="">未查詢</option>
+            <option value="買超">買超（偏正面）</option>
+            <option value="賣超">賣超（小心）</option>
+            <option value="中立">中立</option>
+          </select>
+        </div>
+      </div>
+      <div class="fgrid g1" style="margin-top:12px">
+        <div class="fg"><label>備註</label><textarea id="f-notes" placeholder="例：股癌提到、籌碼穩定、月線支撐…"></textarea></div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="saveAnalysis()">💾 儲存分析</button>
+        <button class="btn btn-ghost" onclick="clearForm()">清除</button>
+      </div>
+    </div>
+
+    <div id="result-panel">
+      <div class="card">
+        <div class="placeholder-card">
+          <div class="icon">🔍</div>
+          <div>填入股價與 MA20 後，自動顯示分析結果</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ 觀察清單 ══════════════ -->
+<div id="page-list" class="page">
+  <!-- Toolbar -->
+  <div class="list-toolbar">
+    <span class="count-label" id="count-label"></span>
+    <div class="toolbar-actions">
+      <button class="btn btn-ghost btn-sm" onclick="openGroupsModal()">🗂️ 管理群組</button>
+      <button class="btn btn-ghost btn-sm" onclick="exportData()">📤 匯出</button>
+      <button class="btn btn-ghost btn-sm" onclick="importData()">📥 匯入</button>
+    </div>
+  </div>
+  <div class="sync-hint">資料只存在這個瀏覽器。清單有變動時按「匯出」，隔天早上的 LINE 摘要才會更新。</div>
+  <!-- Status filters -->
+  <div class="filter-row">
+    <button class="fbtn active" onclick="setFilter('all', this)">全部</button>
+    <button class="fbtn" onclick="setFilter('starred', this)">⭐ 重點</button>
+    <button class="fbtn" onclick="setFilter('觀察中', this)">觀察中</button>
+    <button class="fbtn" onclick="setFilter('已進場', this)">已進場</button>
+    <button class="fbtn" onclick="setFilter('已持有', this)">已持有</button>
+    <button class="fbtn" onclick="setFilter('已出場', this)">已出場</button>
+    <button class="fbtn" onclick="setFilter('放棄', this)">放棄</button>
+  </div>
+  <!-- Group filters -->
+  <div class="filter-row" id="group-filter-row"></div>
+  <div class="stock-list" id="stock-list"></div>
+</div>
+
+<!-- ══════════════ Entry Modal ══════════════ -->
+<div id="modal-entry" class="overlay" onclick="bgClose(event, 'modal-entry')">
+  <div class="modal">
+    <div class="modal-title">📥 進場記錄</div>
+    <input type="hidden" id="em-id">
+    <div class="fgrid g1">
+      <div class="fg"><label>買入日期</label><input id="em-date" type="date"></div>
+      <div class="fg"><label>買入價</label><input id="em-price" type="number" placeholder="0.00" step="0.01" min="0" oninput="calcEntryInfo()"></div>
+      <div class="fg"><label>買入張數</label><input id="em-qty" type="number" placeholder="0" min="0" oninput="calcEntryInfo()"></div>
+      <div class="fg"><label>買入總金額（自動計算）</label><input id="em-cost" type="text" readonly></div>
+      <div class="fg"><label>停損價（買入價 × 85%）</label><input id="em-stop" type="text" readonly></div>
+      <div class="fg"><label>備註</label><textarea id="em-notes" placeholder="進場理由、訊號…"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-entry')">取消</button>
+      <button class="btn btn-primary" onclick="saveEntry()">確認進場</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ Exit Modal ══════════════ -->
+<div id="modal-exit" class="overlay" onclick="bgClose(event, 'modal-exit')">
+  <div class="modal">
+    <div class="modal-title">📤 出場記錄</div>
+    <input type="hidden" id="xm-id">
+    <div id="xm-summary" class="exit-summary" style="display:none"></div>
+    <div class="fgrid g1">
+      <div class="fg"><label>賣出日期</label><input id="xm-date" type="date"></div>
+      <div class="fg"><label>賣出價格</label><input id="xm-price" type="number" placeholder="0.00" step="0.01" min="0" oninput="calcExitPnl()"></div>
+      <div class="fg">
+        <label>損益試算（不含手續費）</label>
+        <div id="xm-pnl" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:8px 11px;min-height:38px;font-weight:700;font-size:15px;">—</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-exit')">取消</button>
+      <button class="btn btn-primary" onclick="saveExit()">確認出場</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ Edit Modal ══════════════ -->
+<div id="modal-edit" class="overlay">
+  <div class="modal" style="max-width:520px">
+    <div class="modal-title">✏️ 編輯分析</div>
+    <input type="hidden" id="ed-id">
+    <div class="card-title">基本資料</div>
+    <div class="fgrid">
+      <div class="fg"><label>股票名稱</label><input id="ed-name" type="text"></div>
+      <div class="fg"><label>股票代號</label><input id="ed-code" type="text"></div>
+      <div class="fg"><label>分析日期</label><input id="ed-date" type="date"></div>
+      <div class="fg"><label>收盤價</label><input id="ed-price" type="number" step="0.01" min="0"></div>
+      <div class="fg"><label>開盤價（選填）</label><input id="ed-open" type="number" step="0.01" min="0"></div>
+      <div class="fg span2"><label>群組分類</label><select id="ed-group"><option value="">— 未分類 —</option></select></div>
+    </div>
+    <div class="hr"></div>
+    <div class="card-title">均線</div>
+    <div class="fgrid g3">
+      <div class="fg"><label>MA5</label><input id="ed-ma5" type="number" step="0.01" min="0"></div>
+      <div class="fg"><label>MA20</label><input id="ed-ma20" type="number" step="0.01" min="0"></div>
+      <div class="fg"><label>MA60</label><input id="ed-ma60" type="number" step="0.01" min="0"></div>
+    </div>
+    <div class="hr"></div>
+    <div class="card-title">成交量</div>
+    <div class="fgrid">
+      <div class="fg"><label>今日成交量（張）</label><input id="ed-vol" type="number" min="0"></div>
+      <div class="fg"><label>20日均量（張）</label><input id="ed-avgvol" type="number" min="0"></div>
+    </div>
+    <div class="hr"></div>
+    <div class="card-title">評估指標</div>
+    <div class="fgrid">
+      <div class="fg"><label>本益比（倍）</label><input id="ed-pe" type="number" step="0.1" min="0"></div>
+      <div class="fg">
+        <label>外資整體</label>
+        <select id="ed-foreign">
+          <option value="">未查詢</option>
+          <option value="買超">買超（偏正面）</option>
+          <option value="賣超">賣超（小心）</option>
+          <option value="中立">中立</option>
+        </select>
+      </div>
+    </div>
+    <div class="fgrid g1" style="margin-top:12px">
+      <div class="fg"><label>備註</label><textarea id="ed-notes"></textarea></div>
+    </div>
+    <div id="ed-entry-section">
+      <div class="hr"></div>
+      <div class="card-title">進場資料</div>
+      <div class="fgrid">
+        <div class="fg"><label>買入日期</label><input id="ed-entry-date" type="date"></div>
+        <div class="fg"><label>買入價</label><input id="ed-entry-price" type="number" step="0.01" min="0"></div>
+        <div class="fg"><label>買入張數</label><input id="ed-entry-qty" type="number" min="0"></div>
+        <div class="fg"><label>備註</label><input id="ed-entry-notes" type="text"></div>
+      </div>
+    </div>
+    <div id="ed-hold-section">
+      <div class="hr"></div>
+      <div class="card-title">持有資料</div>
+      <div class="fgrid g3">
+        <div class="fg"><label>買入日期</label><input id="ed-hold-date" type="date"></div>
+        <div class="fg"><label>買入價</label><input id="ed-hold-price" type="number" step="0.01" min="0"></div>
+        <div class="fg"><label>買入張數</label><input id="ed-hold-qty" type="number" min="0"></div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-edit')">取消</button>
+      <button class="btn btn-primary" onclick="saveEdit()">儲存更新</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ Hold Modal ══════════════ -->
+<div id="modal-hold" class="overlay" onclick="bgClose(event, 'modal-hold')">
+  <div class="modal">
+    <div class="modal-title">🗂️ 已持有記錄</div>
+    <input type="hidden" id="hm-id">
+    <div class="fgrid g1">
+      <div class="fg"><label>買入日期</label><input id="hm-date" type="date"></div>
+      <div class="fg"><label>買入價</label><input id="hm-price" type="number" placeholder="0.00" step="0.01" min="0" oninput="calcHoldInfo()"></div>
+      <div class="fg"><label>買入張數</label><input id="hm-qty" type="number" placeholder="0" min="0" oninput="calcHoldInfo()"></div>
+      <div class="fg"><label>停損價（買入價 × 85%）</label><input id="hm-stop" type="text" readonly></div>
+      <div class="fg">
+        <label>目前損益（以分析股價計算）</label>
+        <div id="hm-pnl" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:8px 11px;min-height:38px;font-weight:700;font-size:15px;">—</div>
+      </div>
+      <div class="fg">
+        <label>建議操作</label>
+        <div id="hm-advice" style="background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:8px 11px;min-height:38px;font-weight:700;font-size:14px;">—</div>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-ghost" onclick="closeModal('modal-hold')">取消</button>
+      <button class="btn btn-primary" onclick="saveHold()">確認儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ Groups Modal ══════════════ -->
+<div id="modal-groups" class="overlay" onclick="bgClose(event, 'modal-groups')">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-title">🗂️ 管理群組</div>
+    <div id="groups-list" style="max-height:320px;overflow-y:auto;margin-bottom:16px"></div>
+    <div style="display:flex;gap:8px">
+      <input id="new-group-name" type="text" placeholder="新群組名稱…" style="flex:1" onkeydown="if(event.key==='Enter')addGroup()">
+      <button class="btn btn-primary btn-sm" onclick="addGroup()" style="flex-shrink:0">＋ 新增</button>
+    </div>
+    <div class="modal-foot">
+      <button class="btn btn-danger btn-sm" onclick="resetGroups()" style="margin-right:auto">重設預設群組</button>
+      <button class="btn btn-ghost" onclick="closeModal('modal-groups')">關閉</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="core.js"></script>
+<script>
+// ═══════════════════════════════════════════
+//  Storage
+// ═══════════════════════════════════════════
+function load() { try { return JSON.parse(localStorage.getItem('sg_analyses') || '[]'); } catch { return []; } }
+function persist(data) { localStorage.setItem('sg_analyses', JSON.stringify(data)); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function today() { return new Date().toISOString().slice(0, 10); }
+
+const DEFAULT_GROUPS = ['半導體','電子零組件','通訊網路','光電','電腦週邊','資訊服務','其他電子','生技','金融業','航運','營建','ETF','美股','其他'];
+function loadGroups() {
+  try {
+    const g = JSON.parse(localStorage.getItem('sg_groups'));
+    return Array.isArray(g) ? g : [...DEFAULT_GROUPS];
+  } catch { return [...DEFAULT_GROUPS]; }
+}
+function saveGroups(groups) { localStorage.setItem('sg_groups', JSON.stringify(groups)); }
+
+// ═══════════════════════════════════════════
+//  Navigation
+// ═══════════════════════════════════════════
+let currentFilter = 'all';
+let currentGroupFilter = 'all';
+let editDirty = false;
+
+function switchTab(tab) {
+  document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + tab));
+  if (tab === 'list') { renderGroupFilters(); renderList(); }
+}
+
+// ═══════════════════════════════════════════
+//  Group helpers
+// ═══════════════════════════════════════════
+function refreshGroupSelects() {
+  const groups = loadGroups();
+  const opts = groups.map(g => `<option value="${esc(g)}">${esc(g)}</option>`).join('');
+  const base = `<option value="">— 未分類 —</option>${opts}`;
+  document.getElementById('f-group').innerHTML = base;
+  const edG = document.getElementById('ed-group');
+  if (edG) edG.innerHTML = base;
+}
+
+function renderGroupFilters() {
+  const groups = loadGroups();
+  const row = document.getElementById('group-filter-row');
+  if (!row) return;
+  const mkBtn = (val, label) => {
+    const active = currentGroupFilter === val ? ' active' : '';
+    return `<button class="fbtn${active}" onclick="setGroupFilter('${val}', this)">${label}</button>`;
+  };
+  row.innerHTML = mkBtn('all','全部群組')
+    + groups.map(g => mkBtn(g, esc(g))).join('')
+    + mkBtn('__none__','未分類');
+}
+
+function setGroupFilter(f, btn) {
+  currentGroupFilter = f;
+  document.querySelectorAll('#group-filter-row .fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+// Group modal
+function openGroupsModal() {
+  renderGroupList();
+  document.getElementById('new-group-name').value = '';
+  document.getElementById('modal-groups').classList.add('open');
+}
+
+function renderGroupList() {
+  const groups = loadGroups();
+  const el = document.getElementById('groups-list');
+  if (groups.length === 0) {
+    el.innerHTML = '<div style="color:var(--text-muted);font-size:13px;padding:8px 0">尚無群組，請新增</div>';
+    return;
+  }
+  el.innerHTML = groups.map((g, i) =>
+    `<div class="group-row">
+      <span class="group-row-name">${esc(g)}</span>
+      <button class="btn btn-ghost btn-sm" onclick="editGroup(${i})">✏️</button>
+      <button class="btn btn-danger btn-sm" onclick="deleteGroup(${i})">✕</button>
+    </div>`
+  ).join('');
+}
+
+function addGroup() {
+  const name = document.getElementById('new-group-name').value.trim();
+  if (!name) { toast('請輸入群組名稱'); return; }
+  const groups = loadGroups();
+  if (groups.includes(name)) { toast('群組名稱已存在'); return; }
+  groups.push(name);
+  saveGroups(groups);
+  document.getElementById('new-group-name').value = '';
+  renderGroupList();
+  refreshGroupSelects();
+  renderGroupFilters();
+  toast(`已新增「${name}」`);
+}
+
+function editGroup(idx) {
+  const groups = loadGroups();
+  const newName = prompt('請輸入新的群組名稱', groups[idx]);
+  if (!newName) return;
+  const trimmed = newName.trim();
+  if (!trimmed || trimmed === groups[idx]) return;
+  if (groups.includes(trimmed)) { toast('群組名稱已存在'); return; }
+  const oldName = groups[idx];
+  groups[idx] = trimmed;
+  saveGroups(groups);
+  // Update analyses
+  const analyses = load();
+  analyses.forEach(a => { if (a.group === oldName) a.group = trimmed; });
+  persist(analyses);
+  if (currentGroupFilter === oldName) currentGroupFilter = trimmed;
+  renderGroupList();
+  refreshGroupSelects();
+  renderGroupFilters();
+  renderList();
+  toast(`群組已更名為「${trimmed}」`);
+}
+
+function resetGroups() {
+  if (!confirm('確定重設為預設群組？\n（現有群組清單將被取代，但股票資料不受影響）')) return;
+  saveGroups([...DEFAULT_GROUPS]);
+  if (!DEFAULT_GROUPS.includes(currentGroupFilter)) currentGroupFilter = 'all';
+  renderGroupList();
+  refreshGroupSelects();
+  renderGroupFilters();
+  renderList();
+  toast('已重設為預設群組');
+}
+
+function deleteGroup(idx) {
+  const groups = loadGroups();
+  const name = groups[idx];
+  if (!confirm(`確定刪除群組「${name}」？\n（標的將變為未分類）`)) return;
+  groups.splice(idx, 1);
+  saveGroups(groups);
+  const analyses = load();
+  analyses.forEach(a => { if (a.group === name) a.group = ''; });
+  persist(analyses);
+  if (currentGroupFilter === name) currentGroupFilter = 'all';
+  renderGroupList();
+  refreshGroupSelects();
+  renderGroupFilters();
+  renderList();
+  toast(`已刪除群組「${name}」`);
+}
+
+// ═══════════════════════════════════════════
+//  Export / Import
+// ═══════════════════════════════════════════
+function exportData() {
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    groups: loadGroups(),
+    analyses: load(),
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `選股分析_${today()}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+  toast('✅ 資料已匯出');
+}
+
+function importData() {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = '.json,application/json';
+  input.onchange = e => {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      try {
+        const data = JSON.parse(ev.target.result);
+        if (!data.analyses || !Array.isArray(data.analyses)) { toast('❌ 檔案格式錯誤'); return; }
+        if (!confirm(`確定匯入 ${data.analyses.length} 筆資料？\n（將覆蓋目前所有資料）`)) return;
+        persist(data.analyses);
+        // 不匯入群組，群組設定請透過「管理群組」維護
+        currentFilter = 'all';
+        currentGroupFilter = 'all';
+        refreshGroupSelects();
+        renderGroupFilters();
+        renderList();
+        toast(`✅ 已匯入 ${data.analyses.length} 筆資料`);
+      } catch { toast('❌ 檔案解析失敗，請確認格式正確'); }
+    };
+    reader.readAsText(file, 'UTF-8');
+  };
+  document.body.appendChild(input);
+  input.click();
+  document.body.removeChild(input);
+}
+
+// ═══════════════════════════════════════════
+//  評分規則 calc() 在 core.js（與 LINE 推播共用）
+// ═══════════════════════════════════════════
+// ═══════════════════════════════════════════
+//  Form helpers
+// ═══════════════════════════════════════════
+function getFormData() {
+  return {
+    name:    v('f-name'),
+    code:    v('f-code'),
+    date:    v('f-date'),
+    price:   n('f-price'),
+    open:    n('f-open'),
+    ma5:     n('f-ma5'),
+    ma20:    n('f-ma20'),
+    ma60:    n('f-ma60'),
+    volume:  n('f-vol'),
+    avgVol:  n('f-avgvol'),
+    pe:      n('f-pe'),
+    notes:   v('f-notes'),
+    session: v('f-session'),
+    group:   v('f-group'),
+    foreign: v('f-foreign'),
+  };
+}
+function v(id) { return document.getElementById(id).value.trim(); }
+function n(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function liveCalc() {
+  const d = getFormData();
+  if (d.price === 0 && d.ma20 === 0) {
+    document.getElementById('result-panel').innerHTML =
+      `<div class="card"><div class="placeholder-card"><div class="icon">🔍</div><div>填入股價與 MA20 後，自動顯示分析結果</div></div></div>`;
+    return;
+  }
+  document.getElementById('result-panel').innerHTML = buildResultHTML(calc(d), d);
+}
+
+// ═══════════════════════════════════════════
+//  Signal 筆記提及（Podcast + 產業研究，含歸檔）
+// ═══════════════════════════════════════════
+const NOTE_FILES = ['data/podcasts/notes.json', 'data/podcasts/archive/notes.json', 'data/industry-research/notes.json'];
+let noteRecs = [], noteIdx = null;
+
+async function loadNotes() {
+  const parts = await Promise.all(NOTE_FILES.map(async f => {
+    try {
+      const res = await fetch(f + '?t=' + Date.now(), { cache: 'no-store' });
+      const data = res.ok ? await res.json() : {};
+      return Array.isArray(data.records) ? data.records : [];
+    } catch { return []; }
+  }));
+  noteRecs = parts.flat();
+  noteIdx  = buildTkIndex(noteRecs);
+  liveCalc();
+  if (document.getElementById('page-list').classList.contains('active')) renderList();
+}
+
+function noteStats(s) {
+  return noteIdx && (s.name || s.code) ? mentionStats(s.name, s.code, noteRecs, noteIdx) : null;
+}
+function noteBadge(s) {
+  const m = noteStats(s);
+  return m && m.total ? `<span class="badge b-note" title="筆記提及次數（多／空）">筆記 ${m.total} 次 ${m.bull}多${m.bear}空</span>` : '';
+}
+function noteBox(s) {
+  const m = noteStats(s);
+  if (!m) return '';
+  if (!m.total) return '<div class="note-box">Signal 筆記中沒有提到這檔</div>';
+  const word = { bull: '📈 多', bear: '📉 空', neutral: '➡️ 中性' };
+  return `<div class="note-box"><div class="nt">Signal 筆記提到 ${m.total} 次：${m.bull} 多 / ${m.bear} 空 / ${m.neutral} 中性（近 ${MT_WINDOW_DAYS} 天 ${m.recent} 次）</div>
+    ${m.items.slice(0, 3).map(i => `<div class="note-row">${word[i.stance]}　${esc(i.title)} · ${esc(i.date)}<br>${esc(i.context)}</div>`).join('')}</div>`;
+}
+
+// ═══════════════════════════════════════════
+//  Render helpers
+// ═══════════════════════════════════════════
+function renderCheckItem(c, compact) {
+  const pad     = compact ? 'padding:7px 10px' : '';
+  const iconSz  = compact ? 'font-size:13px' : '';
+  const labelSz = compact ? 'font-size:12px' : '';
+  const valSz   = compact ? 'font-size:11px' : '';
+  return `<div class="check-item ${c.s}" style="${pad}">
+    <span class="ch-icon" style="${iconSz}">${c.icon}</span>
+    <span class="ch-label" style="${labelSz}">${c.label}</span>
+    <span class="ch-val" style="${valSz}">${c.val}</span>
+  </div>`;
+}
+
+function buildResultHTML(r, d) {
+  const checkItems   = Object.values(r.checks).map(c => renderCheckItem(c, false)).join('');
+  const scoreDisplay = r.maxScore > 0 ? `${r.score.toFixed(1)} / ${r.maxScore.toFixed(1)} 分` : '';
+
+  const overRangeHTML = r.priceOverRange
+    ? `<div style="background:var(--warn-bg);border:1px solid var(--warn);border-radius:var(--r);padding:9px 12px;margin-bottom:12px;font-size:12px;color:var(--warn);font-weight:600">⚠️ 股價已超出合理進場區間</div>`
+    : '';
+
+  const sessionTips = {
+    '收盤後/盤前': { icon: '🌅', text: '收盤後或盤前數據，今日開盤後確認方向再執行' },
+    '盤中':       { icon: '📊', text: '盤中資料僅供參考，注意避免追高，建議等收盤確認' },
+    '盤後':       { icon: '✅', text: '今日收盤數據，可作為明日進場參考' },
+  };
+  const tip = d.session && sessionTips[d.session];
+  const sessionHTML = tip
+    ? `<div style="background:var(--primary-bg);border:1px solid var(--primary);border-radius:var(--r);padding:9px 12px;margin-bottom:14px;font-size:12px;color:var(--primary)"><span style="font-weight:700">${tip.icon} ${esc(d.session)}　</span>${tip.text}</div>`
+    : '';
+
+  const alertsHTML = r.alerts && r.alerts.length > 0
+    ? r.alerts.map(a => {
+        const bg    = a.level === 'danger' ? 'var(--danger-bg)' : 'var(--warn-bg)';
+        const color = a.level === 'danger' ? 'var(--danger)'    : 'var(--warn)';
+        const icon  = a.level === 'danger' ? '🔴' : '⚠️';
+        return `<div style="background:${bg};border:1px solid ${color};border-radius:var(--r);padding:8px 12px;font-size:12px;color:${color};font-weight:600">${icon} ${a.text}</div>`;
+      }).join('')
+    : '';
+  const alertsWrap = alertsHTML
+    ? `<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">${alertsHTML}</div>`
+    : '';
+
+  return `<div class="card">
+    <div class="card-title">進場標準檢核</div>
+    ${sessionHTML}
+    <div class="rec-box ${r.recCls}">
+      <div>
+        <div class="rec-label">${r.rec}</div>
+        <div class="rec-score">${scoreDisplay}</div>
+      </div>
+    </div>
+    ${overRangeHTML}
+    ${alertsWrap}
+    <div class="checks">${checkItems}</div>
+    <div class="price-grid">
+      <div class="pi">
+        <div class="pi-label">建議停損價</div>
+        <div class="pi-value" style="color:var(--danger)">${r.stopLoss > 0 ? fmt(r.stopLoss) : '—'}</div>
+        <div class="pi-sub">股價 × 85%</div>
+      </div>
+      <div class="pi">
+        <div class="pi-label">建議進場區間</div>
+        <div class="pi-value" style="color:var(--success);font-size:14px">${r.entryLow > 0 ? fmt(r.entryLow) + ' ～ ' + fmt(r.entryHigh) : '—'}</div>
+        <div class="pi-sub">MA20 ± 5%</div>
+      </div>
+    </div>
+    ${noteBox(d)}
+  </div>`;
+}
+
+// ═══════════════════════════════════════════
+//  Save / Clear
+// ═══════════════════════════════════════════
+function saveAnalysis() {
+  const d = getFormData();
+  if (!d.name || !d.code)  { toast('請填入股票名稱和代號'); return; }
+  if (!d.price || !d.ma20) { toast('請填入股價和 MA20');   return; }
+  const r = calc(d);
+  const list = load();
+  list.unshift({
+    id: uid(), ...d,
+    rec: r.rec, recCls: r.recCls, score: r.score, maxScore: r.maxScore,
+    stopLoss: r.stopLoss, entryLow: r.entryLow, entryHigh: r.entryHigh,
+    status: '觀察中', createdAt: new Date().toISOString(),
+  });
+  persist(list);
+  toast(`✅ ${d.name}（${d.code}）已儲存`);
+  clearForm();
+  switchTab('list');
+}
+
+function clearForm() {
+  ['f-name','f-code','f-price','f-open','f-ma5','f-ma20','f-ma60','f-vol','f-avgvol','f-pe','f-notes'].forEach(id => {
+    document.getElementById(id).value = '';
+  });
+  document.getElementById('f-session').value = '';
+  document.getElementById('f-group').value = '';
+  document.getElementById('f-foreign').value = '';
+  document.getElementById('f-date').value = today();
+  liveCalc();
+}
+
+// ═══════════════════════════════════════════
+//  Watchlist
+// ═══════════════════════════════════════════
+function setFilter(f, btn) {
+  currentFilter = f;
+  document.querySelectorAll('.filter-row:not(#group-filter-row) .fbtn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderList();
+}
+
+function renderList() {
+  const all = load();
+  let list = currentFilter === 'all'     ? all :
+             currentFilter === 'starred' ? all.filter(s => s.starred) :
+             all.filter(s => s.status === currentFilter);
+  if (currentGroupFilter !== 'all') {
+    list = currentGroupFilter === '__none__'
+      ? list.filter(s => !s.group)
+      : list.filter(s => s.group === currentGroupFilter);
+  }
+  document.getElementById('count-label').textContent = `共 ${list.length} 筆`;
+  if (list.length === 0) {
+    document.getElementById('stock-list').innerHTML =
+      `<div class="empty"><div class="empty-icon">📋</div><div class="empty-text">目前沒有符合條件的記錄</div></div>`;
+    return;
+  }
+  document.getElementById('stock-list').innerHTML = list.map(renderCard).join('');
+}
+
+function borderClass(rec) { return { '建議進場': 'border-enter', '繼續觀察': 'border-watch', '不建議': 'border-no' }[rec] || ''; }
+function recBadge(rec)    { return { '建議進場': 'b-enter', '繼續觀察': 'b-watch-r', '不建議': 'b-no' }[rec] || ''; }
+function statusBadge(s)   { return { '觀察中': 'b-s-obs', '已進場': 'b-s-in', '已持有': 'b-s-hold', '已出場': 'b-s-out', '放棄': 'b-s-drop' }[s] || ''; }
+
+function renderCard(s) {
+  const r          = calc(s);
+  const checkItems = Object.values(r.checks).map(c => renderCheckItem(c, true)).join('');
+  const entryHTML  = s.status === '已進場' && s.entryPrice ? renderEntryRecord(s) : '';
+  const holdHTML   = s.status === '已持有' && s.holdPrice  ? renderHoldRecord(s)  : '';
+  const exitHTML   = s.status === '已出場' && s.exitPrice  ? renderExitRecord(s)  : '';
+  const notesHTML  = s.notes ? `<div class="notes-box">💬 ${esc(s.notes)}</div>` : '';
+  const groupBadge = s.group ? `<span class="badge b-group">${esc(s.group)}</span>` : '';
+
+  const statusBtns = ['觀察中','已進場','已持有','已出場','放棄']
+    .filter(st => st !== s.status)
+    .map(st => `<button class="btn btn-ghost btn-sm" onclick="changeStatus('${s.id}','${st}')">${st}</button>`)
+    .join('');
+
+  return `<div class="sc ${borderClass(s.rec)}${s.starred ? ' sc-starred' : ''}" id="sc-${s.id}">
+    <div class="sc-head" onclick="toggleCard('${s.id}')">
+      <div>
+        <span class="sc-name">${esc(s.name)}</span>
+        <span class="sc-code">${esc(s.code)}</span>
+      </div>
+      <div class="sc-right">
+        <div class="sc-badges">
+          <span class="badge ${recBadge(s.rec)}">${s.rec}</span>
+          <span class="badge ${statusBadge(s.status)}">${s.status}</span>
+          ${groupBadge}
+          ${noteBadge(s)}
+        </div>
+        <span class="sc-date">${s.date || ''}</span>
+        <button class="star-btn${s.starred ? ' on' : ''}" onclick="toggleStar('${s.id}',event)" title="${s.starred ? '取消重點' : '標記重點'}">⭐</button>
+        <span class="chev" id="chev-${s.id}">▼</span>
+      </div>
+    </div>
+    <div class="sc-body" id="body-${s.id}">
+      <div class="detail-grid">
+        <div class="di"><div class="di-label">股價</div><div class="di-val">${fmt(s.price)}</div></div>
+        <div class="di"><div class="di-label">MA5</div><div class="di-val">${s.ma5 > 0 ? fmt(s.ma5) : '—'}</div></div>
+        <div class="di"><div class="di-label">MA20</div><div class="di-val">${fmt(s.ma20)}</div></div>
+        <div class="di"><div class="di-label">MA60</div><div class="di-val">${s.ma60 > 0 ? fmt(s.ma60) : '—'}</div></div>
+        <div class="di"><div class="di-label">停損參考</div><div class="di-val" style="color:var(--danger)">${fmt(s.stopLoss)}</div></div>
+        <div class="di"><div class="di-label">進場區間</div><div class="di-val" style="font-size:12px;color:var(--success)">${s.entryLow > 0 ? fmt(s.entryLow)+'～'+fmt(s.entryHigh) : '—'}</div></div>
+      </div>
+      ${r.priceOverRange ? `<div style="background:var(--warn-bg);border:1px solid var(--warn);border-radius:var(--r);padding:8px 12px;margin-bottom:8px;font-size:12px;color:var(--warn);font-weight:600">⚠️ 股價已超出合理進場區間</div>` : ''}
+      ${r.alerts && r.alerts.length > 0 ? `<div style="display:flex;flex-direction:column;gap:5px;margin-bottom:8px">${r.alerts.map(a=>{const bg=a.level==='danger'?'var(--danger-bg)':'var(--warn-bg)';const color=a.level==='danger'?'var(--danger)':'var(--warn)';const icon=a.level==='danger'?'🔴':'⚠️';return `<div style="background:${bg};border:1px solid ${color};border-radius:var(--r);padding:7px 10px;font-size:11px;color:${color};font-weight:600">${icon} ${a.text}</div>`;}).join('')}</div>` : ''}
+      <div class="checks" style="margin-top:0">${checkItems}</div>
+      ${noteBox(s)}${notesHTML}${entryHTML}${holdHTML}${exitHTML}
+      <div class="sc-actions">
+        ${statusBtns}
+        <button class="btn btn-ghost btn-sm" onclick="openEditModal('${s.id}')">✏️ 編輯</button>
+        <button class="btn btn-danger btn-sm" style="margin-left:auto" onclick="deleteStock('${s.id}')">刪除</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderEntryRecord(s) {
+  const ep = s.entryPrice, eq = s.entryQty, cp = s.price;
+  const stopLoss = ep ? +(ep * 0.85).toFixed(2) : 0;
+  const cost     = ep && eq ? ep * eq * 1000 : null;
+  const pnl      = ep && eq ? (cp - ep) * eq * 1000 : null;
+  const pnlPct   = ep ? ((cp - ep) / ep) * 100 : null;
+  const consExit = ep ? +(ep * 1.10).toFixed(2) : 0;
+  const aggrExit = ep ? +(ep * 1.20).toFixed(2) : 0;
+  const sign     = pnl >= 0 ? '+' : '';
+  const cls      = pnl >= 0 ? 'pos' : 'neg';
+  const adv      = entryAdvice(s);
+  return `<div class="record-box" style="border-left:3px solid var(--success)">
+    <div class="record-title">📥 進場記錄</div>
+    <div class="record-grid" style="grid-template-columns:repeat(3,1fr);gap:8px">
+      <div><div class="ri-label">買入日期</div><div class="ri-val">${s.entryDate || '—'}</div></div>
+      <div><div class="ri-label">買入價</div><div class="ri-val">${fmt(ep)}</div></div>
+      <div><div class="ri-label">買入張數</div><div class="ri-val">${eq || '—'} 張</div></div>
+      <div><div class="ri-label">買入總金額</div><div class="ri-val">${cost != null ? fmt(cost) : '—'}</div></div>
+      <div><div class="ri-label">停損價</div><div class="ri-val" style="color:var(--danger)">${ep ? fmt(stopLoss) : '—'}</div></div>
+      <div><div class="ri-label">目前損益</div>
+        <div class="ri-val ${cls}" style="font-size:13px">${pnl != null ? sign + fmt(pnl) + '<br><span style="font-size:11px">' + sign + pnlPct.toFixed(2) + '%</span>' : '—'}</div>
+      </div>
+    </div>
+    <div style="margin-top:10px;padding:9px 12px;border-radius:var(--r);background:${adv.bg};color:${adv.color};font-weight:700;font-size:13px">${adv.text}</div>
+    ${ep ? `<div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+      <div style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px">
+        <div class="ri-label">保守出場價（+10%）</div><div class="ri-val" style="color:var(--success)">${fmt(consExit)}</div>
+      </div>
+      <div style="flex:1;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px">
+        <div class="ri-label">積極出場價（+20%）</div><div class="ri-val" style="color:var(--success)">${fmt(aggrExit)}</div>
+      </div>
+    </div>` : ''}
+    ${s.entryNotes ? `<div style="margin-top:8px;font-size:12px;color:var(--text-dim)">💬 ${esc(s.entryNotes)}</div>` : ''}
+  </div>`;
+}
+
+function entryAdvice(s) {
+  const ep = s.entryPrice, cp = s.price, ma5 = s.ma5, ma20 = s.ma20;
+  if (!ep || !cp) return { text: '尚無分析資料', bg: 'var(--card2)', color: 'var(--text-muted)' };
+  if (cp < ep * 0.85) return { text: '🔴 建議停損出場（現價已跌破停損價）', bg: 'var(--danger-bg)', color: 'var(--danger)' };
+  if (cp < ep) {
+    if (ma20 > 0 && cp > ma20) return { text: '🔵 已站回均線，可考慮續抱等解套', bg: 'var(--primary-bg)', color: 'var(--primary)' };
+    if (ma5  > 0 && cp > ma5)  return { text: '🟡 趁反彈考慮出場，減少虧損', bg: 'var(--warn-bg)', color: 'var(--warn)' };
+    return { text: '🔴 虧損中且無反彈訊號，持續觀察', bg: 'var(--danger-bg)', color: 'var(--danger)' };
+  }
+  if (cp >= ep * 1.20) return { text: '🟢 獲利已達 20%，考慮停利出場', bg: 'var(--success-bg)', color: 'var(--success)' };
+  if (ma20 > 0 && cp > ma20)  return { text: '🟢 持續持有，趨勢向上（獲利中）', bg: 'var(--success-bg)', color: 'var(--success)' };
+  return { text: '🟡 獲利中但趨勢偏弱，注意出場時機', bg: 'var(--warn-bg)', color: 'var(--warn)' };
+}
+
+function renderHoldRecord(s) {
+  const stopLoss = s.holdPrice * 0.85;
+  const pnl    = s.holdPrice && s.holdQty ? (s.price - s.holdPrice) * s.holdQty * 1000 : null;
+  const pnlPct = s.holdPrice ? ((s.price - s.holdPrice) / s.holdPrice) * 100 : null;
+  const sign   = pnl >= 0 ? '+' : '';
+  const cls    = pnl >= 0 ? 'pos' : 'neg';
+  const advice = holdAdvice(s);
+  return `<div class="record-box" style="border-left:3px solid #7c3aed">
+    <div class="record-title">🗂️ 已持有記錄</div>
+    <div class="record-grid">
+      <div><div class="ri-label">買入日期</div><div class="ri-val">${s.holdDate || '—'}</div></div>
+      <div><div class="ri-label">買入價 / 張數</div><div class="ri-val">${fmt(s.holdPrice)} / ${s.holdQty || '—'} 張</div></div>
+      <div><div class="ri-label">停損價</div><div class="ri-val" style="color:var(--danger)">${fmt(stopLoss)}</div></div>
+      <div><div class="ri-label">目前損益</div><div class="ri-val ${cls}">${pnl != null ? sign + fmt(pnl) + '（' + sign + pnlPct.toFixed(2) + '%）' : '—'}</div></div>
+    </div>
+    <div style="margin-top:10px;padding:8px 10px;border-radius:var(--r);background:${advice.bg};color:${advice.color};font-weight:700;font-size:13px">${advice.text}</div>
+  </div>`;
+}
+
+function holdAdvice(s) {
+  const stopLoss = s.holdPrice * 0.85;
+  const isBull   = s.price > s.ma20;
+  const isProfit = s.price >= s.holdPrice;
+  const ma5Str   = s.ma5  > 0 ? fmt(s.ma5)  : '—';
+  const ma20Str  = s.ma20 > 0 ? fmt(s.ma20) : '—';
+  if (s.price < stopLoss)   return { text: '⚠️ 建議賣出（已跌破停損價）', bg: 'var(--danger-bg)', color: 'var(--danger)' };
+  if (!isBull && !isProfit) return { text: `⏳ 虧損中，短期反彈目標：MA5 ${ma5Str}<br><span style="font-weight:400;font-size:12px">若漲回 MA5 站不穩，考慮出場減少虧損<br>若站回 MA20 ${ma20Str}，可考慮續抱等解套</span>`, bg: 'var(--warn-bg)', color: 'var(--warn)' };
+  if (isBull && isProfit)   return { text: '✅ 繼續持有（多頭趨勢 + 獲利中）', bg: 'var(--success-bg)', color: 'var(--success)' };
+  if (!isBull && isProfit)  return { text: '💡 考慮減碼（空頭趨勢但仍獲利，保守出場）', bg: 'var(--warn-bg)', color: 'var(--warn)' };
+  return { text: '👀 繼續觀察（多頭趨勢，等待回本）', bg: 'var(--primary-bg)', color: 'var(--primary)' };
+}
+
+function renderExitRecord(s) {
+  const sign = s.exitPnl >= 0 ? '+' : '';
+  const cls  = s.exitPnl >= 0 ? 'pos' : 'neg';
+  return `<div class="record-box" style="border-left:3px solid var(--text-muted)">
+    <div class="record-title">📤 出場記錄</div>
+    <div class="record-grid">
+      <div><div class="ri-label">賣出日期</div><div class="ri-val">${s.exitDate || '—'}</div></div>
+      <div><div class="ri-label">賣出價</div><div class="ri-val">${fmt(s.exitPrice)}</div></div>
+      <div><div class="ri-label">損益金額</div><div class="ri-val ${cls}">${s.exitPnl != null ? sign + fmt(s.exitPnl) : '—'}</div></div>
+      <div><div class="ri-label">損益%</div><div class="ri-val ${cls}">${s.exitPnlPct != null ? sign + s.exitPnlPct.toFixed(2) + '%' : '—'}</div></div>
+    </div>
+  </div>`;
+}
+
+function toggleCard(id) {
+  document.getElementById('body-' + id).classList.toggle('open');
+  document.getElementById('chev-' + id).classList.toggle('open');
+}
+
+function changeStatus(id, newStatus) {
+  if (newStatus === '已進場') { openEntryModal(id); return; }
+  if (newStatus === '已持有') { openHoldModal(id);  return; }
+  if (newStatus === '已出場') { openExitModal(id);  return; }
+  const list = load(), i = list.findIndex(s => s.id === id);
+  if (i !== -1) { list[i].status = newStatus; persist(list); renderList(); toast(`狀態更新為「${newStatus}」`); }
+}
+
+function toggleStar(id, e) {
+  e.stopPropagation();
+  const list = load(), i = list.findIndex(s => s.id === id);
+  if (i === -1) return;
+  list[i].starred = !list[i].starred;
+  persist(list);
+  renderList();
+  toast(list[i].starred ? '⭐ 已標記為重點' : '已取消重點標記');
+}
+
+function deleteStock(id) {
+  if (!confirm('確定要刪除這筆分析？')) return;
+  persist(load().filter(s => s.id !== id));
+  renderList();
+  toast('已刪除');
+}
+
+// ═══════════════════════════════════════════
+//  Entry Modal
+// ═══════════════════════════════════════════
+function openEntryModal(id) {
+  document.getElementById('em-id').value = id;
+  document.getElementById('em-date').value = today();
+  ['em-price','em-qty','em-cost','em-stop','em-notes'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('modal-entry').classList.add('open');
+}
+function calcEntryInfo() {
+  const p = parseFloat(document.getElementById('em-price').value) || 0;
+  const q = parseFloat(document.getElementById('em-qty').value)   || 0;
+  document.getElementById('em-stop').value = p > 0 ? (p * 0.85).toFixed(2) : '';
+  document.getElementById('em-cost').value = p > 0 && q > 0 ? fmt(p * q * 1000) : '';
+}
+function saveEntry() {
+  const id = document.getElementById('em-id').value;
+  const price = parseFloat(document.getElementById('em-price').value);
+  const qty   = parseFloat(document.getElementById('em-qty').value);
+  if (!price || !qty) { toast('請填入買入價和張數'); return; }
+  const list = load(), i = list.findIndex(s => s.id === id);
+  if (i !== -1) {
+    list[i].status     = '已進場';
+    list[i].entryDate  = document.getElementById('em-date').value;
+    list[i].entryPrice = price;
+    list[i].entryQty   = qty;
+    list[i].entryNotes = document.getElementById('em-notes').value.trim();
+    persist(list); closeModal('modal-entry'); renderList(); toast('✅ 進場記錄已儲存');
+  }
+}
+
+// ═══════════════════════════════════════════
+//  Hold Modal
+// ═══════════════════════════════════════════
+function openHoldModal(id) {
+  document.getElementById('hm-id').value = id;
+  document.getElementById('hm-date').value = today();
+  ['hm-price','hm-qty','hm-stop'].forEach(i => document.getElementById(i).value = '');
+  document.getElementById('hm-pnl').textContent    = '—';
+  document.getElementById('hm-pnl').style.color    = '';
+  document.getElementById('hm-advice').textContent = '—';
+  document.getElementById('hm-advice').style.color = '';
+  document.getElementById('modal-hold').classList.add('open');
+}
+function calcHoldInfo() {
+  const id       = document.getElementById('hm-id').value;
+  const buyPrice = parseFloat(document.getElementById('hm-price').value) || 0;
+  const qty      = parseFloat(document.getElementById('hm-qty').value)   || 0;
+  document.getElementById('hm-stop').value = buyPrice > 0 ? (buyPrice * 0.85).toFixed(2) : '';
+  const list = load(), s = list.find(s => s.id === id);
+  const pnlEl = document.getElementById('hm-pnl');
+  const advEl = document.getElementById('hm-advice');
+  if (s && buyPrice > 0 && qty > 0) {
+    const pnl    = (s.price - buyPrice) * qty * 1000;
+    const pnlPct = ((s.price - buyPrice) / buyPrice) * 100;
+    const sign   = pnl >= 0 ? '+' : '';
+    pnlEl.textContent = `${sign}${fmt(pnl)}（${sign}${pnlPct.toFixed(2)}%）`;
+    pnlEl.style.color = pnl >= 0 ? 'var(--success)' : 'var(--danger)';
+    const adv = holdAdvice({ ...s, holdPrice: buyPrice, holdQty: qty });
+    advEl.textContent = adv.text;
+    advEl.style.color = adv.color;
+  } else {
+    pnlEl.textContent = '—'; pnlEl.style.color = '';
+    advEl.textContent = '—'; advEl.style.color = '';
+  }
+}
+function saveHold() {
+  const id    = document.getElementById('hm-id').value;
+  const price = parseFloat(document.getElementById('hm-price').value);
+  const qty   = parseFloat(document.getElementById('hm-qty').value);
+  if (!price || !qty) { toast('請填入買入價和張數'); return; }
+  const list = load(), i = list.findIndex(s => s.id === id);
+  if (i !== -1) {
+    list[i].status    = '已持有';
+    list[i].holdDate  = document.getElementById('hm-date').value;
+    list[i].holdPrice = price;
+    list[i].holdQty   = qty;
+    persist(list); closeModal('modal-hold'); renderList(); toast('✅ 已持有記錄已儲存');
+  }
+}
+
+// ═══════════════════════════════════════════
+//  Exit Modal
+// ═══════════════════════════════════════════
+function openExitModal(id) {
+  const list = load(), s = list.find(s => s.id === id);
+  document.getElementById('xm-id').value    = id;
+  document.getElementById('xm-date').value  = today();
+  document.getElementById('xm-price').value = '';
+  document.getElementById('xm-pnl').textContent = '—';
+  document.getElementById('xm-pnl').style.color = '';
+  const summary = document.getElementById('xm-summary');
+  if (s && s.entryPrice) {
+    summary.style.display = 'flex';
+    summary.innerHTML = `<div><span>買入價 </span><strong>${fmt(s.entryPrice)}</strong></div>
+      <div><span>張數 </span><strong>${s.entryQty} 張</strong></div>
+      <div><span>停損 </span><strong style="color:var(--danger)">${fmt(s.entryPrice * 0.85)}</strong></div>`;
+  } else { summary.style.display = 'none'; }
+  document.getElementById('modal-exit').classList.add('open');
+}
+function calcExitPnl() {
+  const id   = document.getElementById('xm-id').value;
+  const sell = parseFloat(document.getElementById('xm-price').value) || 0;
+  const list = load(), s = list.find(s => s.id === id);
+  const el   = document.getElementById('xm-pnl');
+  if (s && s.entryPrice && s.entryQty && sell > 0) {
+    const pnl  = (sell - s.entryPrice) * s.entryQty * 1000;
+    const pct  = ((sell - s.entryPrice) / s.entryPrice) * 100;
+    const sign = pnl >= 0 ? '+' : '';
+    el.textContent = `${sign}${fmt(pnl)}（${sign}${pct.toFixed(2)}%）`;
+    el.style.color = pnl >= 0 ? 'var(--success)' : 'var(--danger)';
+  } else { el.textContent = '—'; el.style.color = ''; }
+}
+function saveExit() {
+  const id   = document.getElementById('xm-id').value;
+  const sell = parseFloat(document.getElementById('xm-price').value);
+  if (!sell) { toast('請填入賣出價格'); return; }
+  const list = load(), i = list.findIndex(s => s.id === id);
+  if (i !== -1) {
+    const s      = list[i];
+    const pnl    = s.entryPrice && s.entryQty ? (sell - s.entryPrice) * s.entryQty * 1000 : null;
+    const pnlPct = s.entryPrice ? ((sell - s.entryPrice) / s.entryPrice) * 100 : null;
+    list[i].status     = '已出場';
+    list[i].exitDate   = document.getElementById('xm-date').value;
+    list[i].exitPrice  = sell;
+    list[i].exitPnl    = pnl;
+    list[i].exitPnlPct = pnlPct;
+    persist(list); closeModal('modal-exit'); renderList(); toast('✅ 出場記錄已儲存');
+  }
+}
+
+// ═══════════════════════════════════════════
+//  Edit Modal
+// ═══════════════════════════════════════════
+function openEditModal(id) {
+  const list = load(), s = list.find(s => s.id === id);
+  if (!s) return;
+  const modal = document.getElementById('modal-edit');
+  if (modal.classList.contains('open') && editDirty) {
+    if (!confirm('未儲存資料，確定離開？')) return;
+  }
+  refreshGroupSelects();
+  const set = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val ?? ''; };
+  set('ed-id', id);
+  set('ed-name', s.name); set('ed-code', s.code); set('ed-date', s.date);
+  set('ed-price', s.price || ''); set('ed-open', s.open || ''); set('ed-ma5', s.ma5 || ''); set('ed-ma20', s.ma20 || ''); set('ed-ma60', s.ma60 || '');
+  set('ed-vol', s.volume || ''); set('ed-avgvol', s.avgVol || '');
+  set('ed-pe', s.pe || '');
+  set('ed-notes', s.notes);
+  document.getElementById('ed-group').value   = s.group   || '';
+  document.getElementById('ed-foreign').value = s.foreign || '';
+
+  const entSec = document.getElementById('ed-entry-section');
+  entSec.style.display = s.status === '已進場' ? 'block' : 'none';
+  if (s.status === '已進場') {
+    set('ed-entry-date', s.entryDate); set('ed-entry-price', s.entryPrice || '');
+    set('ed-entry-qty', s.entryQty || ''); set('ed-entry-notes', s.entryNotes || '');
+  }
+  const holdSec = document.getElementById('ed-hold-section');
+  holdSec.style.display = s.status === '已持有' ? 'block' : 'none';
+  if (s.status === '已持有') {
+    set('ed-hold-date', s.holdDate); set('ed-hold-price', s.holdPrice || '');
+    set('ed-hold-qty', s.holdQty || '');
+  }
+  editDirty = false;
+  modal.classList.add('open');
+}
+
+function saveEdit() {
+  const id   = document.getElementById('ed-id').value;
+  const list = load(), i = list.findIndex(s => s.id === id);
+  if (i === -1) return;
+  const g  = id2 => parseFloat(document.getElementById(id2).value) || 0;
+  const gv = id2 => document.getElementById(id2).value.trim();
+  const d  = {
+    name: gv('ed-name'), code: gv('ed-code'), date: gv('ed-date'),
+    price: g('ed-price'), open: g('ed-open'), ma5: g('ed-ma5'), ma20: g('ed-ma20'), ma60: g('ed-ma60'),
+    volume: g('ed-vol'), avgVol: g('ed-avgvol'), pe: g('ed-pe'),
+    notes: gv('ed-notes'), group: gv('ed-group'), foreign: gv('ed-foreign'),
+  };
+  if (!d.name || !d.code || !d.price || !d.ma20) { toast('請填入名稱、代號、股價、MA20'); return; }
+  const r = calc(d), existing = list[i];
+  list[i] = {
+    ...existing, ...d,
+    rec: r.rec, recCls: r.recCls, score: r.score, maxScore: r.maxScore,
+    stopLoss: r.stopLoss, entryLow: r.entryLow, entryHigh: r.entryHigh,
+  };
+  if (existing.status === '已進場') {
+    list[i].entryDate  = gv('ed-entry-date');
+    list[i].entryPrice = g('ed-entry-price') || existing.entryPrice;
+    list[i].entryQty   = g('ed-entry-qty')   || existing.entryQty;
+    list[i].entryNotes = gv('ed-entry-notes');
+  }
+  if (existing.status === '已持有') {
+    list[i].holdDate  = gv('ed-hold-date');
+    list[i].holdPrice = g('ed-hold-price') || existing.holdPrice;
+    list[i].holdQty   = g('ed-hold-qty')   || existing.holdQty;
+  }
+  persist(list); closeModal('modal-edit'); renderList(); toast('✅ 已更新');
+}
+
+// ═══════════════════════════════════════════
+//  Utilities
+// ═══════════════════════════════════════════
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+  if (id === 'modal-edit') editDirty = false;
+}
+function bgClose(e, id) { if (e.target === e.currentTarget) closeModal(id); }
+function fmt(val) {
+  if (val == null || val === '' || isNaN(val)) return '—';
+  return Number(val).toLocaleString('zh-TW', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+function esc(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+let toastTimer;
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+// ═══════════════════════════════════════════
+//  Init
+// ═══════════════════════════════════════════
+document.getElementById('f-date').value = today();
+refreshGroupSelects();
+renderGroupFilters();
+loadNotes();
+
+// 編輯 modal：偵測欄位變更（任何 input/change 都視為有未儲存資料）
+const editModalEl = document.getElementById('modal-edit');
+editModalEl.addEventListener('input',  () => { editDirty = true; });
+editModalEl.addEventListener('change', () => { editDirty = true; });
+
+// 編輯 modal：Esc 關閉
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && editModalEl.classList.contains('open')) {
+    closeModal('modal-edit');
+  }
+});
+</script>
+</body>
+</html>

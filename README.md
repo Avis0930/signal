@@ -1,16 +1,21 @@
 # Signal
 
-投資筆記分析工具。靜態站跑在 GitHub Pages（手機可直接用，不需要 `npm start`），
-每天台灣時間早上 8 點由 GitHub Actions 自動抓股癌筆記新集數、呼叫 Claude 整理成 JSON 後 commit 回 repo。
+投資筆記分析 + 選股工具。靜態站跑在 GitHub Pages（手機可直接用，不需要 `npm start`），
+筆記由網頁手動匯入，每天早上 8 點由自己的電腦推一則 LINE 摘要。
+
+> 每日自動抓取已停用：來源站從 EP721 起改為密碼保護。`fetch-gooaye.yml` 仍可手動執行。
 
 ```
 index.html                     單頁 App（輸入筆記 / 統計儀表板）
+stocks.html                    選股工具（嵌在 index.html 的「選股」分頁）
+core.js                        標的比對／趨勢／選股評分（網頁與 LINE 早報共用）
 prompts.js                     PROMPT_PODCAST / PROMPT_INDUSTRY（前端與 Actions 共用同一份）
 data/podcasts/notes.json       Podcast 筆記（主檔，最新 50 集）
 data/podcasts/archive/notes.json   歸檔（超過 50 集自動搬過來，不刪資料）
 data/industry-research/notes.json  產業研究筆記（不歸檔）
 data/archive/legacy-notes-2026-05.json  舊版 data/notes.json 原樣保留（內容已含在主檔內）
-scripts/fetch-gooaye.mjs       每日抓取 + Claude 分析
+scripts/fetch-gooaye.mjs       抓取 + Claude 分析（只能手動觸發）
+scripts/line-digest.mjs        LINE 早報（run_digest.bat 給工作排程用）
 scripts/import-note.mjs        手動匯入／刪除（由網頁表單觸發）
 scripts/check.mjs              本機自檢（不需網路）
 scripts/serve.mjs              本機預覽（零依賴）
@@ -24,7 +29,7 @@ scripts/serve.mjs              本機預覽（零依賴）
 **寫入**：GitHub Pages 是靜態的，所以儲存／刪除會用你的 PAT 觸發
 `import-note.yml`，由 Actions 驗證 JSON 後 commit。網頁會等 run 跑完（約 40 秒）再自動重新載入。
 
-**自動抓取**：`fetch-gooaye.yml` → 讀主檔＋歸檔算出最新集數 → 走
+**抓取（目前停用排程）**：`fetch-gooaye.yml` → 讀主檔＋歸檔算出最新集數 → 走
 索引頁 → 區間頁（`ep-700-to-800`）→ 單集頁三層找新集數 → cheerio 擷取正文 →
 Claude（`claude-sonnet-5`, max_tokens 4000, thinking 關閉）→ 驗證 → 寫檔 → commit。
 執行結果看 Actions 的 log 與 run 頁面上方的 Summary，不另外發通知。
@@ -46,13 +51,14 @@ Claude（`claude-sonnet-5`, max_tokens 4000, thinking 關閉）→ 驗證 → �
    Fine-grained tokens** → Repository access 只勾這個 repo → Permissions 只給
    **Actions: Read and write** → 產生後貼進網頁右上角 ⚙
 
-6. 補檔：**Actions → 每日抓取股癌筆記 → Run workflow**，`max_episodes` 填 `20`，
-   一次把落後的集數補完（之後 cron 每天上限 3 集）。
+6. 補檔：**Actions → 抓取股癌筆記（手動）→ Run workflow**，`max_episodes` 填 `20`，
+   一次把落後的集數補完。
    不確定來源站版面有沒有變的話，先用 `dry_run = true` 跑一次，只抓網頁不花 API 費用。
 
 ## 儀表板篩選門檻
 
-中期趨勢／頻率清單的門檻集中在 `index.html` 的 `MT_*` / `FREQ_*` / `CROSS_*` 常數，想調鬆緊改那幾行即可：
+中期趨勢的判定門檻是 `core.js` 的 `MT_*`（會同時影響 LINE 早報）；顯示數量是 `index.html` 的
+`MT_VISIBLE` / `FREQ_*` / `CROSS_*`：
 
 | 常數 | 預設 | 意義 |
 |---|---|---|
@@ -68,6 +74,24 @@ Claude（`claude-sonnet-5`, max_tokens 4000, thinking 關閉）→ 驗證 → �
 比例的分母是「多＋空表態次數」，不含 neutral —— neutral 只代表那集沒對它表態，
 拿它當分母會把 6 多 1 空 2 中性（總比例 67%）這種明顯偏多的標的擋在 70% 門檻外。
 方向來源是筆記裡每個標的自己的 `stance` 欄位，缺欄位才退回「整集情緒＋關鍵字」推測。
+
+## 選股工具
+
+評分規則是 `core.js` 的 `calc()`。個股旁的「筆記 N 次」來自所有 Podcast 與產業研究筆記。
+分析、買入價、張數只存在瀏覽器 localStorage，不會進 repo；換瀏覽器或裝置要用「匯出／匯入」搬。
+
+## LINE 早報
+
+內容：新筆記重點、近 30 天趨勢、觀察清單狀態。不含買入價、張數、損益，也不呼叫 Claude API。
+
+1. 把 `env.example` 複製成 `.env`，填入 `LINE_CHANNEL_ACCESS_TOKEN` 和 `LINE_USER_ID`
+   （只推給這個 user ID，不會廣播給官方帳號的其他好友；自己要先加該官方帳號好友）
+2. `npm run digest:dry` 預覽，`npm run digest` 實際推一則
+3. Windows 工作排程 `SignalLineDigest` 每天 8:00 執行 `run_digest.bat`，紀錄在 `digest.log`；
+   電腦當時沒開機的話，開機登入後會補跑
+4. 觀察清單讀「下載」資料夾中最新的 `選股分析_*.json`，清單有變動要重新按「匯出」
+
+不用 GitHub Actions 排程，是因為它常延遲數小時，做不到準時 8:00。
 
 ## 本機
 

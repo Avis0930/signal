@@ -1,9 +1,7 @@
-name: 每日抓取股癌筆記
+name: 抓取股癌筆記（手動）
 
 on:
-  schedule:
-    # 00:00 UTC = 台灣時間早上 8 點
-    - cron: '0 0 * * *'
+  # 每日排程已停用：來源站自 EP721 起改為密碼保護，新集數改用網頁手動匯入。
   workflow_dispatch:
     inputs:
       max_episodes:

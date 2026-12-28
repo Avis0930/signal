@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 每天抓取 socialworkerdaily 上的股癌筆記新集數，交給 Claude 整理成 Signal 的 JSON 格式。
+// 抓取 socialworkerdaily 上的股癌筆記新集數，交給 Claude 整理成 Signal 的 JSON 格式。
 //
 // 環境變數：
 //   ANTHROPIC_API_KEY  必填（DRY_RUN=true 時不需要）

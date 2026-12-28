@@ -2,12 +2,14 @@
   "name": "signal",
   "version": "2.0.0",
   "private": true,
-  "description": "Signal — 投資筆記分析工具（GitHub Pages 靜態站 + GitHub Actions 自動抓取股癌筆記）",
+  "description": "Signal — 投資筆記分析 + 選股工具（GitHub Pages 靜態站 + LINE 早報）",
   "scripts": {
     "dev": "node scripts/serve.mjs",
     "fetch": "node scripts/fetch-gooaye.mjs",
     "fetch:dry": "node scripts/fetch-gooaye.mjs --dry-run",
-    "check": "node scripts/check.mjs"
+    "check": "node scripts/check.mjs",
+    "digest": "node --use-system-ca scripts/line-digest.mjs",
+    "digest:dry": "node --use-system-ca scripts/line-digest.mjs --dry-run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",

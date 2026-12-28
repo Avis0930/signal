@@ -13,10 +13,9 @@ const PROMPT_PODCAST = `以下是投資相關筆記，請幫我深度分析：
 （在這裡貼上筆記全文）
 
 【我的資產配置】
-- 核心：0050（台股），約 105 萬，長期持有
-- 可投資資金：約 50 萬
-- 每月可新增：約 1 萬
-- 目標：美股 VOO/VTI 被動為主，另關注 QQQM（Invesco NASDAQ 100 ETF），少部分主動投資台股
+- 核心配置：0050（台股）長期持有，美股以 VOO/VTI 被動投資為主
+- 衛星部位：關注 QQQM（Invesco NASDAQ 100 ETF），少部分主動投資台股
+- 投入方式：每月定期投入，保留部分待投資資金
 
 注意事項：
 1. tickers 的 name 欄位統一標的名稱格式
@@ -24,7 +23,7 @@ const PROMPT_PODCAST = `以下是投資相關筆記，請幫我深度分析：
 3. 如果 portfolio_advice 建議「觀察」或「買進」
    某標的，該標的 stance 改為 bullish
 4. sentiment 只填 bullish/bearish/neutral
-5. portfolio_advice 只寫具體行動
+5. portfolio_advice 只寫具體行動，用「核心配置」「衛星部位」稱呼，不要寫任何個人資產金額
 
 請以下列 JSON 格式回覆，不要加任何多餘文字：
 {

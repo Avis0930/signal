@@ -62,8 +62,11 @@ const SYSTEM = `你是投資筆記整理助手。把使用者提供的資料整�
 - 只寫資料裡有的內容，不要用自己的知識補充、推測或預測。資料很短時筆記就短，寧缺勿濫。
 - 用自己的話摘要，不要整段照抄原文。
 - summary：3-6 點，每點一句，先寫最影響投資的事。
-- tickers：只列資料中明確提到的上市公司。台股寫「中文名 代號」，美股寫「代號 中文名」；代號不確定就只寫名稱。不列族群、指數、未上市公司、槓桿 ETF。
-- stance／sentiment：資料有明確多空看法才填 bullish 或 bearish，否則一律 neutral。
+- tickers：只列資料中明確提到的上市公司。台股寫「中文名 代號」，美股寫「代號 中文名」（例：NVDA 輝達、AAPL 蘋果），知名公司一定要附代號，真的不確定才只寫名稱。同一家公司只列一次，ADR 併入本尊（台積電一律寫「台積電 2330」）。不列族群、指數、未上市公司、槓桿 ETF。
+- stance／sentiment：資料對股價或營運前景有明確多空看法才填 bullish 或 bearish，否則一律 neutral。公司公關稿、ESG、得獎、合作消息都是 neutral。
+- 不要把個別公司的漲跌說成整個類股；漲跌說法以收盤資料為準，資料彼此矛盾時照實寫出兩邊。
+- 爭議、醜聞、調查只寫資料中的說法與目前進度，尚未證實的要寫「據報導」或「遭指控」。
+- 英文產品名以外的字詞都翻成中文。
 - sentiment_reason：一句話。
 - portfolio_advice：只在資料本身有提到操作或觀察重點時才寫，用「核心配置」「衛星部位」稱呼，不寫任何個人資產金額；沒有就填空字串。
 - category：供應鏈位置或題材，沒有就填空字串。
@@ -153,7 +156,7 @@ async function news(now) {
   if (!text) return '沒有新的新聞' + warn;
   if (DRY) return `會整理 ${(text.match(/^- /gm) || []).length} 則新聞（${text.length} 字）${warn}`;
 
-  const note = await ask('這是多個來源的新聞標題與摘要。挑出對台股、美股投資人最重要的 5-6 件事寫成 summary，每點結尾用括號註明來源（Fed／SEC／Semafor／鉅亨網）；例行公告和無關市場的消息略過。industry 填「每日新聞」。', text);
+  const note = await ask('這是多個來源的新聞標題與摘要。挑出對台股、美股投資人最重要的 5-6 件事寫成 summary，每點結尾用括號註明來源（Fed／SEC／Semafor／鉅亨網）；例行公告和無關市場的消息略過。tickers 最多 12 檔，只留對股價有實質影響的；新股上市、公司公關稿不列。industry 填「每日新聞」。', text);
   save(PATHS.industry, `每日新聞 ${twDate(now)}`, {
     ...note, type: 'industry_research', title: `每日新聞 ${twDate(now)}`, source: NEWS.map(n => n.source).join('／'),
     date: twDate(now), guid, basis: '新聞標題與摘要', auto: true,

@@ -347,6 +347,13 @@ export async function pushLine(message, { token, to, fetchFn = fetch, wait = 500
   }
 }
 
+/** 只查收件人資料、不發訊息：這次不推播時也能提早發現金鑰失效 */
+async function checkLine({ token, to }) {
+  const res = await fetch(`https://api.line.me/v2/bot/profile/${to}`, { headers: { Authorization: `Bearer ${token}` }, signal: AbortSignal.timeout(30000) });
+  if (!res.ok) throw new Error(`LINE 金鑰或收件人檢查失敗：HTTP ${res.status}`);
+  console.log('LINE 金鑰與收件人檢查正常');
+}
+
 // ── 主流程 ───────────────────────────────────────────────────────────────────
 async function main() {
   const dry = process.argv.includes('--dry-run');
@@ -366,8 +373,8 @@ async function main() {
   const since = last || now - DAY;
   if (daily) {
     const hour = Number(new Date(now).toLocaleString('en-US', { timeZone: 'Asia/Taipei', hour: 'numeric', hourCycle: 'h23' }));
-    if (hour < SEND_HOUR) { console.log(`還沒到台灣時間 ${SEND_HOUR} 點，這次不推`); return; }
-    if (last && dayTW(last) === dayTW(now)) { console.log('今天已經推播過'); return; }
+    if (hour < SEND_HOUR) { console.log(`還沒到台灣時間 ${SEND_HOUR} 點，這次不推`); return checkLine({ token, to }); }
+    if (last && dayTW(last) === dayTW(now)) { console.log('今天已經推播過'); return checkLine({ token, to }); }
   }
   // 每日推播用固定 key：萬一推完卻沒存到紀錄，下一輪也不會重複送
   const dayKey = kind => {

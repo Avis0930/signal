@@ -8,6 +8,8 @@
     "fetch": "node scripts/fetch-gooaye.mjs",
     "fetch:dry": "node scripts/fetch-gooaye.mjs --dry-run",
     "check": "node scripts/check.mjs",
+    "haojiao": "node --use-system-ca scripts/push-haojiao.mjs",
+    "haojiao:dry": "node --use-system-ca scripts/push-haojiao.mjs --dry-run",
     "digest": "node --use-system-ca scripts/line-digest.mjs",
     "digest:dry": "node --use-system-ca scripts/line-digest.mjs --dry-run",
     "collect": "node --use-system-ca scripts/collect.mjs",

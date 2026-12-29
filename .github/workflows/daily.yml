@@ -38,6 +38,7 @@ jobs:
         continue-on-error: true   # 抓取失敗仍要推早報
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}   # 解密電腦送來的字幕
         run: node scripts/collect.mjs
 
       - name: LINE 早報

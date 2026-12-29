@@ -6,11 +6,13 @@
 // 可以一天跑很多次：處理過的項目以 analysis.guid 判斷，沒有新東西就不花錢。
 // 單一來源失敗不影響其他來源；全部失敗或 Claude API 出錯才算這次執行失敗。
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import Anthropic from '@anthropic-ai/sdk';
 import { jsonSchemaOutputFormat } from '@anthropic-ai/sdk/helpers/json-schema';
 import { PATHS, readStore, writeStore, byNewest, rotateArchive, latestEpisode, normalizeAnalysis, setOutput, addSummary } from './lib/store.mjs';
 import { httpGet, readFeed, srtToText } from './lib/feeds.mjs';
 import { readSheet } from './lib/xlsx.mjs';
+import { open, INBOX_BRANCH, INBOX_FILE } from './lib/inbox.mjs';
 
 const { PROMPT_PODCAST } = createRequire(import.meta.url)('../prompts.js');
 
@@ -144,6 +146,28 @@ async function podcast({ source, url }, now) {
   return { added: `${source}｜${ep.title}` };
 }
 
+// ── 財經皓角：字幕由電腦抓好、加密送到 inbox 分支（見 push-haojiao.mjs）──────
+async function haojiao(now) {
+  if (!process.env.LINE_CHANNEL_ACCESS_TOKEN) return '沒有 LINE token，無法解密，略過';
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8', maxBuffer: 1e7 });
+  if (!git('ls-remote', '--heads', 'origin', INBOX_BRANCH).trim()) return '電腦還沒送過字幕';
+  git('fetch', '-q', '--depth=1', 'origin', INBOX_BRANCH);
+  const ep = open(git('show', `FETCH_HEAD:${INBOX_FILE}`), process.env.LINE_CHANNEL_ACCESS_TOKEN);
+  if (now - Date.parse(ep.date) > MAX_AGE) return `最新字幕是 ${ep.date}，超過一週，略過`;
+  if (seenGuids().has(ep.guid)) return `沒有新字幕（最新 ${ep.date}）`;
+  if (DRY) return `會整理「${ep.title}」（${ep.text.length} 字）`;
+
+  const source = '財經皓角';
+  const note = await ask(
+    `這是節目「游庭皓的財經皓角」${ep.date} 台股開盤前直播的字幕。字幕可能有同音錯字，公司名稱對不上就不要列。課程、會員、活動宣傳一律略過。主持人的看法要寫明是主持人認為。tickers 最多 12 檔。`,
+    `標題：${ep.title}\n\n${ep.text}`);
+  save(PATHS.industry, `${source}｜${ep.title}`, {
+    ...note, type: 'industry_research', title: ep.title, source, date: ep.date,
+    guid: ep.guid, source_url: ep.link, basis: '節目字幕', auto: true,
+  });
+  return { added: `${source}｜${ep.title}` };
+}
+
 // ── 部落格：每個來源只看最新一篇夠長的文章 ───────────────────────────────────
 async function blog({ source, url, only, skip }, now) {
   const post = (await readFeed(url)).find(p => p.text.length >= MIN_POST
@@ -235,6 +259,7 @@ const now  = Date.now();
 const jobs = [
   ['社工 Excel', excel],
   ...PODCASTS.map(p => [p.source, () => podcast(p, now)]),
+  ['財經皓角', () => haojiao(now)],
   ...BLOGS.map(b => [b.source, () => blog(b, now)]),
   ['每日新聞', () => news(now)],
 ];

@@ -99,6 +99,7 @@ Flex Message 卡片，內容：📊 市場（最新一集、情緒與原因、�
 | 來源 | 內容 | 說明 |
 |---|---|---|
 | M平方部落格、Stratechery | RSS 內文 | 最新一篇 600 字以上的公開文章；付費文預覽、公告略過 |
+| 游庭皓的財經皓角 | YouTube 字幕 | 由電腦抓好送來（見下），隔天早報才有 |
 | 定錨 Podcast | 節目說明 | 2026-07 後沒更新，超過一週的不處理 |
 | Bloomberg Tech | 官方逐字稿 | RSS 內附 |
 | Fed、SEC、Semafor Business、鉅亨網 | 標題與摘要 | 每天合併成一篇「每日新聞」 |
@@ -107,8 +108,17 @@ Flex Message 卡片，內容：📊 市場（最新一集、情緒與原因、�
 - 用 `claude-haiku-5-5` 整理，存成 `industry_research`；增減來源改 `scripts/collect.mjs` 最上面的清單。
 - 每個 Podcast 只看最新一集，處理過的以 `analysis.guid` 判斷，不會重複花錢。
 - 只存自己的摘要與來源連結，不存原文。
-- 沒有做：Threads（沒有 RSS）、YouTube 字幕（2026-12-29 實測：GitHub 主機抓財經皓角被 YouTube 擋；老王愛說笑整個頻道沒有字幕）、X（API 按則收費）。
+- 沒有做：Threads（沒有 RSS）、X（API 按則收費）。
 - 本機試跑：`npm run collect:dry`
+
+### 財經皓角（電腦排程）
+
+YouTube 會擋 GitHub 主機，所以字幕由 Windows 排程 `SignalHaojiao` 在平日 9:30 起抓（每 30 分鐘試一次到 12:00，送出後就停），
+執行 `run_haojiao.bat`，紀錄在 `haojiao.log`。電腦沒開那天就跳過。
+
+- 字幕加密後放在 `inbox` 分支，每天覆蓋、不留歷史；`daily.yml` 解密整理，只把摘要寫進 `data/`。
+- 加密金鑰由 LINE token 推導：換 token 時 `.env` 與 GitHub secret 要一起換。
+- 重建環境：`python -m venv .venv` 後 `.venv\Scripts\pip install youtube-transcript-api truststore`。
 
 ## 本機
 

@@ -1,6 +1,366 @@
 {
   "records": [
     {
+      "id": 1798512426463,
+      "title": "每日新聞 2026-12-29",
+      "created_at": "2026-12-29T02:47:06.463Z",
+      "analysis": {
+        "industry": "每日新聞",
+        "summary": [
+          "美國空襲古巴並宣布與古巴斷交，聯合國安理會將召開緊急會議，地緣政治風險升溫，美股三大指數小幅收黑（鉅亨網）",
+          "川普表態讓對中AI晶片出口管制法案自動生效，中國可能以收緊稀土供應等方式反制，晶片與記憶體類股承壓（鉅亨網）",
+          "美國國防部將長鑫存儲移出軍方黑名單，美光、SK海力士ADR盤中跌3%至5%（鉅亨網）",
+          "川普批評Fed是美國最大敵人，華爾街多數預期Fed明年將再度升息，CME工具估1月升息機率達85%（鉅亨網）",
+          "美國11月商品貿易赤字創紀錄達1,627億美元，資本財進口年增76.9%，恐拖累第4季經濟成長（鉅亨網）",
+          "SEC基金結案，馬斯克「資金已到位」案共分配4,153萬美元給3,350名投資人（SEC）"
+        ],
+        "tickers": [
+          {
+            "name": "美光 MU",
+            "context": "美國國防部將長鑫存儲移出黑名單後，盤中跌幅3%至5%；美銀點名為2027年首選晶片股之一",
+            "stance": "neutral",
+            "category": "記憶體"
+          },
+          {
+            "name": "博通 AVGO",
+            "context": "美銀2027年五大首選晶片股之一",
+            "stance": "bullish",
+            "category": "晶片"
+          },
+          {
+            "name": "輝達 NVDA",
+            "context": "美銀目標價由280美元砍至180美元，未入列首選但維持買進；股價較10月高點回落約四成",
+            "stance": "neutral",
+            "category": "AI晶片"
+          },
+          {
+            "name": "台積電 2330-TW",
+            "context": "SK海力士3D堆疊DRAM技術路線下，台積電在先進封裝的角色受關注；00929換血名單中也有台積電",
+            "stance": "neutral",
+            "category": "先進封裝"
+          },
+          {
+            "name": "台積電 TSM",
+            "context": "同上，ADR美股盤後近乎持平",
+            "stance": "neutral",
+            "category": "先進封裝"
+          },
+          {
+            "name": "東捷資訊 6697-TW",
+            "context": "與奧登資訊簽署經銷合作，搶進半導體科技鏈",
+            "stance": "neutral",
+            "category": "資安經銷"
+          },
+          {
+            "name": "Meta META",
+            "context": "遭多州檢察長聯盟提告，指控AI安全審查漏洞",
+            "stance": "neutral",
+            "category": "AI模型"
+          },
+          {
+            "name": "Alphabet GOOGL",
+            "context": "Google DeepMind為Gemini加上密碼分析防護；Waymo獲賓州首張無人駕駛許可",
+            "stance": "neutral",
+            "category": "AI模型"
+          },
+          {
+            "name": "甲骨文 ORCL",
+            "context": "5年期CDS首度突破420個基點，創公司紀錄",
+            "stance": "bearish",
+            "category": "AI基礎建設"
+          },
+          {
+            "name": "軟銀集團",
+            "context": "5年期CDS升至約600個基點，為2009年以來最高",
+            "stance": "bearish",
+            "category": "AI投資"
+          },
+          {
+            "name": "SK海力士 000660KS",
+            "context": "首發量產HBM4E，3D堆疊DRAM「sHBM」目標2027年推出樣品",
+            "stance": "neutral",
+            "category": "記憶體"
+          },
+          {
+            "name": "SK海力士ADR SKHY",
+            "context": "周一盤中跌幅3%至5%",
+            "stance": "neutral",
+            "category": "記憶體"
+          },
+          {
+            "name": "三星電子 005930KS",
+            "context": "3D堆疊DRAM技術命名「zHBM」，預計2030年前後商業化",
+            "stance": "neutral",
+            "category": "記憶體"
+          },
+          {
+            "name": "兆豐金 2886-TW",
+            "context": "旗下兆豐銀永續績效連結授信餘額較去年底成長約6成",
+            "stance": "bullish",
+            "category": "綠色金融"
+          },
+          {
+            "name": "科明儀器 7881-TW",
+            "context": "今日上櫃，2025年獲利逾半個股本",
+            "stance": "neutral",
+            "category": "眼科醫材"
+          },
+          {
+            "name": "吉晟生技 7762-TW",
+            "context": "今日上櫃，今年前三季EPS已超越去年全年",
+            "stance": "neutral",
+            "category": "核醫藥物"
+          },
+          {
+            "name": "普達系統 6599-TW",
+            "context": "今日上櫃掛牌",
+            "stance": "neutral",
+            "category": "工業電腦"
+          },
+          {
+            "name": "Axiom Solutions International AXM",
+            "context": "將於2027年1月4日開盤前納入標普500，取代Aptiv",
+            "stance": "neutral",
+            "category": "AI雲端與電力基建"
+          },
+          {
+            "name": "偉創力 FLEX",
+            "context": "預定1月4日完成分拆Axiom",
+            "stance": "neutral",
+            "category": "電子代工"
+          },
+          {
+            "name": "IonQ IONQ",
+            "context": "將納入標普中型股400指數",
+            "stance": "neutral",
+            "category": "量子運算"
+          },
+          {
+            "name": "Aptiv APTV",
+            "context": "遭標普500剔除，轉入小型股600指數",
+            "stance": "neutral",
+            "category": "車用電子"
+          }
+        ],
+        "themes": [
+          "地緣政治：美軍空襲古巴與斷交",
+          "美中科技競爭：AI晶片出口管制與稀土反制",
+          "記憶體技術路線：3D堆疊DRAM與HBM4E",
+          "Fed升息預期與美元強勢",
+          "AI投資與債市信用風險"
+        ],
+        "risks": [
+          "美國空襲古巴後局勢可能進一步升高",
+          "中國可能收緊稀土出口反制",
+          "Fed明年可能再度升息",
+          "貿易赤字擴大拖累經濟成長",
+          "AI相關企業信用違約保險成本升至紀錄高點",
+          "半導體股今年波動創2002年以來新高"
+        ],
+        "market_view": "地緣政治與美中晶片管制同時升溫，華爾街普遍預期Fed明年再度升息，市場波動加劇；分析師認為晶片股可能在2027年初見底。",
+        "sentiment": "bearish",
+        "sentiment_reason": "地緣衝突、晶片管制反制與升息預期同時出現，多數資料偏向風險面。",
+        "portfolio_advice": "",
+        "type": "industry_research",
+        "title": "每日新聞 2026-12-29",
+        "source": "Fed／SEC／Semafor Business／鉅亨網",
+        "date": "2026-12-29",
+        "guid": "news-2026-12-29",
+        "basis": "新聞標題與摘要",
+        "auto": true,
+        "quotes": []
+      }
+    },
+    {
+      "id": 1798512416750,
+      "title": "Bloomberg Tech｜Weekend Listen: Power On Previews Apple’s Big 2027 + Recaps The Biggest Tech Stories of 2026",
+      "created_at": "2026-12-29T02:46:56.750Z",
+      "analysis": {
+        "industry": "科技產業（AI晶片、消費電子、遊戲硬體）",
+        "summary": [
+          "NVIDIA 執行長黃仁勳因醜聞辭職後被請回，資料提到其組織高度依附個人、公司治理問題受到批評，國會證詞反應不佳，後續仍有監管壓力。",
+          "記憶體（記憶體晶片）短缺推升筆電、手機、遊戲主機與掌機價格，消費者購買意願受影響，主持人認為短期難以回落。",
+          "Sony PlayStation 因供應不足出現refurb預購，GTA 6 被視為推升主機需求的因素；資料認為微軟 Xbox 目前缺乏明確定位。",
+          "Apple 2027 年規劃包括春季新 MacBook Neo、MacBook Air、iPhone 18、iPhone 18E 與低階 iPad，秋季有智慧眼鏡、帶鏡頭的 AirPods、桌上型機器人與家用安防感測器等傳聞產品。",
+          "與會者對智慧眼鏡的隱私與社會接受度存疑，認為其殺手級應用尚不明確；對 Apple 生成式 AI 助理（Siri）的進度也有期待與質疑。"
+        ],
+        "tickers": [
+          {
+            "name": "NVIDIA",
+            "context": "資料提到其營收與獲利大幅成長，並因黃仁勳辭職與醜聞、國會證詞及晶片走私調查而受到關注。",
+            "stance": "neutral",
+            "category": "AI晶片"
+          },
+          {
+            "name": "Apple",
+            "context": "資料討論其2027年產品規劃（iPhone 18 系列、MacBook Neo、智慧眼鏡、AirPods 與桌上型機器人等）及價格與軟體的疑慮。",
+            "stance": "neutral",
+            "category": "消費電子"
+          },
+          {
+            "name": "Meta",
+            "context": "資料提到其 Muse AI 體驗獲得正面評價，並提及智慧眼鏡相關話題。",
+            "stance": "neutral",
+            "category": "AI應用／穿戴裝置"
+          },
+          {
+            "name": "Samsung",
+            "context": "資料提到其在中國手機市場的競爭地位受影響，並被視為受AI週期推動的公司之一。",
+            "stance": "neutral",
+            "category": "消費電子"
+          }
+        ],
+        "themes": [
+          "AI週期推升記憶體成本，消費電子與遊戲硬體價格上漲",
+          "NVIDIA 治理與領導集中風險",
+          "Apple 2027 春季與秋季產品節奏",
+          "智慧眼鏡與家用AI裝置的隱私與社會接受度"
+        ],
+        "risks": [
+          "記憶體短缺可能長期持續，推高各類裝置價格",
+          "NVIDIA 領導與治理問題，以及國會與監管壓力",
+          "智慧眼鏡的隱私爭議與社會接受度不足"
+        ],
+        "market_view": "資料中的與會者普遍認為消費電子價格短期難以回落，AI產業的成本壓力已延伸到一般消費者；對 Apple 2027 產品的看法偏向期待但保留，特別對智慧眼鏡與 Siri 的實際表現存疑。",
+        "sentiment": "neutral",
+        "sentiment_reason": "資料為節目閒聊與產品展望，多數看法偏中性，未有明確的整體多空結論。",
+        "portfolio_advice": "",
+        "type": "industry_research",
+        "title": "Weekend Listen: Power On Previews Apple’s Big 2027 + Recaps The Biggest Tech Stories of 2026",
+        "source": "Bloomberg Tech",
+        "date": "2026-12-26",
+        "guid": "f93355db-c782-42dd-a5dc-b5230167edd9",
+        "source_url": "https://omny.fm/shows/power-on-with-mark-gurman/previewing-apple-s-big-2027-recapping-the-biggest-tech-stories-of-2026",
+        "basis": "官方逐字稿",
+        "auto": true,
+        "quotes": []
+      }
+    },
+    {
+      "id": 1798512409096,
+      "title": "All-In Podcast｜Hugging Face CEO: Inside the OpenAI Hack, Selling to Nvidia & Fighting for Open Source",
+      "created_at": "2026-12-29T02:46:49.096Z",
+      "analysis": {
+        "industry": "AI／開源模型（Podcast 節目說明）",
+        "summary": [
+          "節目邀請 Hugging Face 執行長 Clément Delangue 與主持人 Jason 對談。",
+          "主題涵蓋開源模型與前沿模型（frontier models）的比較。",
+          "談話提到 OpenAI 與 Hugging Face 相關的「hack」事件，以及會適得其反的安全防護機制（guardrails）。",
+          "提及 NVIDIA 與 Hugging Face 的合作交易，以及開源如何影響前沿 AI 的價格。",
+          "議題還包括美中 AI 競爭、自建與租用 AI 的取捨，以及如何保護自身優勢。",
+          "其他章節涉及實體機器人結合 AI、Apple 在本地端 AI 的機會，以及美國開源的復甦。"
+        ],
+        "tickers": [
+          {
+            "name": "NVIDIA",
+            "context": "節目大綱提到 NVIDIA 與 Hugging Face 的交易及其開源承諾，但未說明細節。",
+            "stance": "neutral"
+          }
+        ],
+        "themes": [
+          "開源 AI 與前沿模型",
+          "Hugging Face 與 OpenAI 相關事件",
+          "NVIDIA 與 Hugging Face 合作",
+          "美中 AI 競爭",
+          "自建或租用 AI",
+          "實體機器人與 AI",
+          "Apple 本地端 AI",
+          "美國開源復甦"
+        ],
+        "risks": [],
+        "market_view": "節目說明只列出主題大綱，未提供主持人或來賓的結論或市場判斷。",
+        "sentiment": "neutral",
+        "sentiment_reason": "資料僅為節目主題大綱，沒有明確多空看法。",
+        "portfolio_advice": "",
+        "type": "industry_research",
+        "title": "Hugging Face CEO: Inside the OpenAI Hack, Selling to Nvidia & Fighting for Open Source",
+        "source": "All-In Podcast",
+        "date": "2026-12-24",
+        "guid": "51387285-5a73-4972-886b-9e527dc71192",
+        "source_url": "https://allinchamathjason.libsyn.com/hugging-face-ceo-inside-the-openai-hack-selling-to-nvidia-fighting-for-open-source",
+        "basis": "節目說明",
+        "auto": true,
+        "quotes": []
+      }
+    },
+    {
+      "id": 1798512404906,
+      "title": "財經M平方｜聖誕特輯 ｜ 2027 是 AI 行情轉折奇點嗎？",
+      "created_at": "2026-12-29T02:46:44.906Z",
+      "analysis": {
+        "industry": "AI供應鏈／台股總經與產業循環",
+        "summary": [
+          "節目以2027年是否為AI行情轉折點為主軸，討論台股與AI供應鏈的景氣與估值變化。",
+          "資料提到台灣AI供應鏈尚未見到訂單下修，但市場已率先下調估值，且台廠庫存增加、融資條件收緊。",
+          "節目將討論台廠明年Q2財報是否為關鍵、Neocloud融資條件收緊對AI資本支出的影響。",
+          "節目將探討AI從漲價走向規格升級的轉折，以及利率與油價對聯準會政策及降息空間的影響。",
+          "節目含用戶QA，討論景氣循環是否會跳過主動補庫存直接進入去庫存。"
+        ],
+        "tickers": [],
+        "themes": [
+          "AI供應鏈產業循環",
+          "AI從漲價到規格升級",
+          "Rubin放量出貨空窗期",
+          "Neocloud融資與資本支出",
+          "總經利率與聯準會降息"
+        ],
+        "risks": [
+          "台廠庫存堆高且融資條件收緊",
+          "Rubin放量前存在空窗期",
+          "AI資本支出能否兌現仍待觀察"
+        ],
+        "market_view": "節目說明僅列出討論主題，未提供主持人或來賓的明確結論。",
+        "sentiment": "neutral",
+        "sentiment_reason": "節目說明僅有主題大綱，未表達明確多空看法。",
+        "portfolio_advice": "",
+        "type": "industry_research",
+        "title": "聖誕特輯 ｜ 2027 是 AI 行情轉折奇點嗎？",
+        "source": "財經M平方",
+        "date": "2026-12-27",
+        "guid": "708d049d-b985-46e2-9404-7625662d6168",
+        "source_url": "https://player.soundon.fm/p/d2aab16c-3a70-4023-b52b-e50f07852ecd/episodes/708d049d-b985-46e2-9404-7625662d6168",
+        "basis": "節目說明",
+        "auto": true,
+        "quotes": []
+      }
+    },
+    {
+      "id": 1798512401420,
+      "title": "財報狗｜590.【財經時事放大鏡】Ada 讓機器人不再阿達",
+      "created_at": "2026-12-29T02:46:41.420Z",
+      "analysis": {
+        "industry": "AI與機器人、資安（節目主題）",
+        "summary": [
+          "本集為財報狗《財經時事放大鏡》第590集，節目說明列出四個討論段落",
+          "節目將解析美國近期推出的《MATCH 法案》內容及其對相關產業可能的影響",
+          "節目將介紹 OpenAI 最新前沿模型 GPT-Ada 的亮點，並說明對各產業的影響",
+          "節目將探討 AI 日益成熟對機器人與資安產業的影響",
+          "節目說明未提供節目中的具體結論或個股資訊"
+        ],
+        "tickers": [],
+        "themes": [
+          "美國《MATCH 法案》",
+          "OpenAI GPT-Ada 前沿模型",
+          "AI 對機器人產業的影響",
+          "AI 對資安產業的影響"
+        ],
+        "risks": [],
+        "market_view": "節目說明只列出討論大綱，未提供主持人的市場看法或結論。",
+        "sentiment": "neutral",
+        "sentiment_reason": "資料僅為節目主題大綱，沒有明確多空看法。",
+        "portfolio_advice": "",
+        "type": "industry_research",
+        "title": "590.【財經時事放大鏡】Ada 讓機器人不再阿達",
+        "source": "財報狗",
+        "date": "2026-12-25",
+        "guid": "cmy1qlaws01qg01s9h2lf3wrm",
+        "source_url": "https://open.firstory.fm/story/cmy1qlaws01qg01s9h2lf3wrm",
+        "basis": "節目說明",
+        "auto": true,
+        "quotes": []
+      }
+    },
+    {
       "id": 1795069005034,
       "title": "黃仁勳下台 + BIS 晶片管制擴大",
       "created_at": "2026-11-19T06:16:45.034Z",

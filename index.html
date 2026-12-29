@@ -1427,11 +1427,11 @@ function adviceRowsHtml(text, { boxed = false, minLen = 1 } = {}) {
 }
 
 function recentAdviceHtml(recs) {
-  const recentAdvice = recs.slice(0, 1).filter(r => r.analysis?.portfolio_advice);
+  const recentAdvice = recs.filter(r => r.analysis?.portfolio_advice).slice(0, 1);
   if (!recentAdvice.length) return '';
   return `<div class="ccrd">
     <h3>近期行動建議</h3>
-    <div class="csub">來自最新一筆的 portfolio_advice</div>
+    <div class="csub">來自最新一筆有寫建議的筆記</div>
     <div class="action-rows">
       ${recentAdvice.map(r => {
         const dt = r.analysis?.date || fmtDate(r.created_at);

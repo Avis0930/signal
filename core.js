@@ -22,7 +22,7 @@ const TK_GROUP_RE = /(族群|概念股|類股|供應鏈|產業鏈|題材|龍頭|
 const TK_TW_RE    = /(?<![A-Za-z\d])\d{4,6}[A-Z]?(?![A-Za-z\d])/g;
 const TK_US_RE    = /(?<![A-Za-z])[A-Z]{2,5}(?![A-Za-z])/g;
 const TK_ZH_RE    = /[一-龥]+/g;
-const TK_EN_RE    = /[A-Z][a-z]{2,}/g;
+const TK_EN_RE    = /[A-Z][a-z]{2,}(?:[A-Z][a-z]+)*/g;
 const ZH_NOISE    = new Set(['族群','類股','概念股','供應鏈','產業鏈','題材','龍頭','生態系','供應商','廠商','推測']);
 
 function parseTk(name) {
@@ -204,6 +204,21 @@ function buildWatchData(recs, idx) {
   return { st, mt, stBullConf, stBullOther };
 }
 
+// ── 個股提及統計 ─────────────────────────────────────────────────────────────
+/** 回傳 { key: { display, count, bull, bear } }，不含族群類提法 */
+function tallyTickers(recs, idx) {
+  const out = {};
+  recs.forEach(r => (r.analysis?.tickers || []).forEach(t => {
+    const k = tkResolve(t.name, idx);
+    if (!k || k.isGroup) return;
+    const o = out[k.key] || (out[k.key] = { display: k.display, count: 0, bull: 0, bear: 0 });
+    o.count++;
+    if (t.stance === 'bullish') o.bull++;
+    else if (t.stance === 'bearish') o.bear++;
+  }));
+  return out;
+}
+
 // ── 單一個股在筆記中的提及 ───────────────────────────────────────────────────
 /** 回傳 { total, bull, bear, neutral, recent, items }；items 新到舊，recent 是中期視窗內的次數 */
 function mentionStats(name, code, recs, idx) {
@@ -362,5 +377,5 @@ function calc(d) {
 }
 
 if (typeof module !== 'undefined' && module.exports) {
-  module.exports = { MT_WINDOW_DAYS, buildTkIndex, tkResolve, buildWatchData, mentionStats, calc };
+  module.exports = { MT_WINDOW_DAYS, buildTkIndex, tkResolve, buildWatchData, tallyTickers, mentionStats, calc };
 }

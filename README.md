@@ -1,7 +1,7 @@
 # Signal
 
 投資筆記分析 + 選股工具。靜態站跑在 GitHub Pages（手機可直接用，不需要 `npm start`），
-筆記由網頁手動匯入，每天早上 8 點由自己的電腦推一則 LINE 摘要。
+GitHub Actions 每天自動抓 Podcast、新聞整理成筆記，再推一則 LINE 早報；其他筆記可在網頁手動匯入。
 
 > 每日自動抓取已停用：來源站從 EP721 起改為密碼保護。`fetch-gooaye.yml` 仍可手動執行。
 
@@ -15,7 +15,8 @@ data/podcasts/archive/notes.json   歸檔（超過 50 集自動搬過來，不�
 data/industry-research/notes.json  產業研究筆記（不歸檔）
 data/archive/legacy-notes-2026-05.json  舊版 data/notes.json 原樣保留（內容已含在主檔內）
 scripts/fetch-gooaye.mjs       抓取 + Claude 分析（只能手動觸發）
-scripts/line-digest.mjs        LINE 早報（run_digest.bat 給工作排程用）
+scripts/collect.mjs            每日資料源抓取（Podcast／新聞／社工 Excel）
+scripts/line-digest.mjs        LINE 早報（run_digest.bat 是本機備用）
 scripts/import-note.mjs        手動匯入／刪除（由網頁表單觸發）
 scripts/check.mjs              本機自檢（不需網路）
 scripts/serve.mjs              本機預覽（零依賴）
@@ -57,7 +58,7 @@ Claude（`claude-sonnet-5`, max_tokens 4000, thinking 關閉）→ 驗證 → �
 
 ## 儀表板篩選門檻
 
-中期趨勢的判定門檻是 `core.js` 的 `MT_*`（會同時影響 LINE 早報）；顯示數量是 `index.html` 的
+中期趨勢的判定門檻是 `core.js` 的 `MT_*`；顯示數量是 `index.html` 的
 `MT_VISIBLE` / `FREQ_*` / `CROSS_*`：
 
 | 常數 | 預設 | 意義 |
@@ -82,16 +83,31 @@ Claude（`claude-sonnet-5`, max_tokens 4000, thinking 關閉）→ 驗證 → �
 
 ## LINE 早報
 
-內容：新筆記重點、近 30 天趨勢、觀察清單狀態。不含買入價、張數、損益，也不呼叫 Claude API。
+Flex Message 卡片，內容：📊 市場（最新一集、情緒與原因、近 7 天趨勢）、🎯 標的（近 30 天交集 Top 3）、
+💡 建議（現在做／觀察／避免）、⭐ 觀察清單（匯出過才會出現）。不含買入價、張數、損益與資產金額，也不呼叫 Claude API。
+期間內完全沒有筆記時，改用「最後有筆記的那段期間」並標明日期。
 
-1. 把 `env.example` 複製成 `.env`，填入 `LINE_CHANNEL_ACCESS_TOKEN` 和 `LINE_USER_ID`
-   （只推給這個 user ID，不會廣播給官方帳號的其他好友；自己要先加該官方帳號好友）
-2. `npm run digest:dry` 預覽，`npm run digest` 實際推一則
-3. Windows 工作排程 `SignalLineDigest` 每天 8:00 執行 `run_digest.bat`，紀錄在 `digest.log`；
-   電腦當時沒開機的話，開機登入後會補跑
-4. 觀察清單讀「下載」資料夾中最新的 `選股分析_*.json`，清單有變動要重新按「匯出」
+由 `daily.yml` 在台灣時間 8 點後的第一次執行推出，一天一則。需要兩個 repo secret：
+`LINE_CHANNEL_ACCESS_TOKEN`、`LINE_USER_ID`（只推給這個人，不廣播）。
 
-不用 GitHub Actions 排程，是因為它常延遲數小時，做不到準時 8:00。
+- GitHub 排程常延遲數小時，所以每小時觸發一次來提高準時機率，但**不保證 8:00 整**。
+- 觀察清單只存在瀏覽器與本機匯出檔，不會上傳，所以 Actions 推的早報沒有這一區。
+- 本機預覽：`npm run digest:dry`；本機實際推播：`.env`（見 `env.example`）+ `npm run digest`。
+
+## 每日資料源（daily.yml）
+
+| 來源 | 內容 | 說明 |
+|---|---|---|
+| 財報狗、財經M平方、All-In、定錨 Podcast | 節目說明 | 只有主題大綱，不是完整內容 |
+| Bloomberg Tech | 官方逐字稿 | RSS 內附 |
+| Fed、SEC、Semafor Business、鉅亨網 | 標題與摘要 | 每天合併成一篇「每日新聞」 |
+| 社工日常知識庫 Excel | 節目條目 | 檔名集數比現有最新集數新才匯入，存成 podcast |
+
+- 用 `claude-haiku-5-5` 整理，存成 `industry_research`；增減來源改 `scripts/collect.mjs` 最上面的清單。
+- 每個 Podcast 只看最新一集，處理過的以 `analysis.guid` 判斷，不會重複花錢。
+- 只存自己的摘要與來源連結，不存原文。
+- 沒有做：Threads（沒有 RSS）、YouTube 字幕（會擋雲端 IP，改用同節目的 Podcast RSS）、X（API 按則收費）。
+- 本機試跑：`npm run collect:dry`
 
 ## 本機
 

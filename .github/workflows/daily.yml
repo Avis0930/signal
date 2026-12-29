@@ -1,0 +1,66 @@
+name: 每日資料與早報
+
+# 抓資料 → commit → LINE 早報，放在同一個 workflow 依序跑，確保早報用到當天的資料。
+#
+# GitHub 的排程常延遲數小時，所以從台灣時間 01:17 到 12:17 每小時觸發一次：
+# 有新資料才呼叫 Claude；早報在 8 點後的第一次執行推出，一天只推一則。
+on:
+  schedule:
+    - cron: '17 17-23 * * *'   # 台灣 01:17–07:17
+    - cron: '17 0-4 * * *'     # 台灣 08:17–12:17
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: signal-data
+  cancel-in-progress: false
+
+jobs:
+  daily:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main   # 排隊中的執行也要拿最新資料，否則會重複處理
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: 安裝依賴
+        run: npm install --no-audit --no-fund --no-package-lock
+
+      - name: 抓取資料
+        id: collect
+        continue-on-error: true   # 抓取失敗仍要推早報
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/collect.mjs
+
+      - name: LINE 早報
+        id: digest
+        continue-on-error: true   # 推播失敗仍要保存抓到的資料
+        env:
+          LINE_CHANNEL_ACCESS_TOKEN: ${{ secrets.LINE_CHANNEL_ACCESS_TOKEN }}
+          LINE_USER_ID: ${{ secrets.LINE_USER_ID }}
+        run: node scripts/line-digest.mjs --daily
+
+      - name: Commit 資料
+        run: |
+          git add data
+          if git diff --cached --quiet; then
+            echo "沒有資料變更"
+            exit 0
+          fi
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(data): 每日資料更新"
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: 回報失敗
+        if: steps.collect.outcome == 'failure' || steps.digest.outcome == 'failure'
+        run: exit 1

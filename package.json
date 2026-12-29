@@ -9,10 +9,13 @@
     "fetch:dry": "node scripts/fetch-gooaye.mjs --dry-run",
     "check": "node scripts/check.mjs",
     "digest": "node --use-system-ca scripts/line-digest.mjs",
-    "digest:dry": "node --use-system-ca scripts/line-digest.mjs --dry-run"
+    "digest:dry": "node --use-system-ca scripts/line-digest.mjs --dry-run",
+    "collect": "node --use-system-ca scripts/collect.mjs",
+    "collect:dry": "node --use-system-ca scripts/collect.mjs --dry-run"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "latest",
-    "cheerio": "^1.0.0"
+    "cheerio": "^1.0.0",
+    "fflate": "^0.8.4"
   }
 }

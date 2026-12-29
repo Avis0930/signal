@@ -1,6 +1,205 @@
 {
   "records": [
     {
+      "id": 1798512842408,
+      "title": "每日新聞 2026-12-29",
+      "created_at": "2026-12-29T02:54:02.408Z",
+      "analysis": {
+        "industry": "每日新聞",
+        "summary": [
+          "聯準會升息預期升溫：川普痛批Fed是美國最大敵人並要求降息，CME FedWatch顯示市場估明年1月底升息機率達85%，摩根士丹利估計明年4月利率可能升至5%（鉅亨網）",
+          "美國國會通過法案限制中國取得先進AI晶片與半導體設備，川普表態讓法案生效；美國國防部同時將長鑫存儲移出軍方清單，美光與SK海力士ADR盤中跌3%至5%，北京已誓言反制，並被評估可能禁止稀土出口（鉅亨網）",
+          "美軍空襲古巴哈瓦那軍事設施，古巴宣布與美國斷交；美股三大指數小幅收黑，那斯達克指數跌0.38%，費城半導體指數逆勢漲0.84%（鉅亨網）",
+          "AI借貸的信用風險升溫：甲骨文5年期信用違約交換本月首破420基點，創公司紀錄；CoreWeave與軟銀的違約保險成本也處於高檔（鉅亨網）",
+          "SK海力士宣布完成HBM4E研發並啟動量產，進度早於自身規劃；其3D堆疊DRAM產品sHBM目標2027年推出樣品（鉅亨網）",
+          "惠特法說釋出2027年營收力拚年增100%的目標，光通訊測試代工與CPO設備陸續出貨，今日股價漲停重返百元（鉅亨網）"
+        ],
+        "tickers": [
+          {
+            "name": "惠特 6704",
+            "context": "法說釋出2027年營收力拚年增100%，訂單掌握度約60%至70%，今日股價漲停重返百元",
+            "stance": "bullish",
+            "category": "光通訊設備與測試代工"
+          },
+          {
+            "name": "MU 美光科技",
+            "context": "美銀列為2027年五大首選晶片股之一；同日因中國長鑫存儲移出軍方清單，ADR盤中跌3%至5%",
+            "stance": "bullish",
+            "category": "記憶體"
+          },
+          {
+            "name": "SK海力士 000660",
+            "context": "宣布完成HBM4E研發並啟動量產，進度早於自身規劃；同日因長鑫除名，ADR盤中跌3%至5%",
+            "stance": "neutral",
+            "category": "記憶體"
+          },
+          {
+            "name": "AVGO 博通",
+            "context": "美銀分析師點名為2027年五大首選晶片股之一",
+            "stance": "bullish",
+            "category": "AI晶片"
+          },
+          {
+            "name": "NVDA 輝達",
+            "context": "美銀將目標價從280美元降至180美元，降幅約36%，仍維持買進評級，且未列入五大首選",
+            "stance": "neutral",
+            "category": "AI晶片"
+          },
+          {
+            "name": "ORCL 甲骨文",
+            "context": "5年期信用違約交換本月首破420基點，創公司紀錄，反映AI借貸的違約保險成本上升",
+            "stance": "neutral",
+            "category": "AI基礎設施"
+          },
+          {
+            "name": "台積電 2330",
+            "context": "報導指出若記憶體與GPU整合方式改變，台積電在先進封裝的角色受到關注，文中未給出明確多空看法",
+            "stance": "neutral",
+            "category": "晶圓代工與先進封裝"
+          }
+        ],
+        "themes": [
+          "聯準會升息預期與美元走強",
+          "美中AI晶片出口管制與稀土反制",
+          "記憶體由HBM向3D堆疊DRAM延伸",
+          "AI借貸與信用違約保險成本上升",
+          "美軍空襲古巴的地緣政治風險"
+        ],
+        "risks": [
+          "市場預期明年可能連續升息，利率走高壓抑估值",
+          "美中晶片管制升級，中國可能以稀土供應反制",
+          "AI債務的違約保險成本升至紀錄高點",
+          "古巴局勢若擴大，可能牽動美股風險情緒",
+          "費城半導體指數今年波動創新高，市場震盪風險仍高"
+        ],
+        "market_view": "資料顯示，聯準會明年升息的預期升溫，美元走強，黃金同日下跌1.4%；半導體類股今年波動劇烈，美銀認為晶片股可能在2027年初見底。美國空襲古巴後，美股僅小幅收黑，但分析師提醒，川普政府若要推翻古巴現政權，後續可能面臨更大的衝擊。",
+        "sentiment": "neutral",
+        "sentiment_reason": "資料中升息預期、晶片管制與地緣風險等利空與AI需求、記憶體量產等利多並存，沒有一致的明確多空方向。",
+        "portfolio_advice": "美銀分析師建議以「成長放緩，而非萎縮」的思維布局晶片股，並預期2027年首季可能落底；資料未提及核心或衛星配置。",
+        "type": "industry_research",
+        "title": "每日新聞 2026-12-29",
+        "source": "Fed／SEC／Semafor Business／鉅亨網",
+        "date": "2026-12-29",
+        "guid": "news-2026-12-29",
+        "basis": "新聞標題與摘要",
+        "auto": true,
+        "quotes": []
+      }
+    },
+    {
+      "id": 1798512794315,
+      "title": "Bloomberg Tech｜Weekend Listen: Power On Previews Apple’s Big 2027 + Recaps The Biggest Tech Stories of 2026",
+      "created_at": "2026-12-29T02:53:14.315Z",
+      "analysis": {
+        "industry": "消費電子與AI硬體",
+        "summary": [
+          "輝達執行長黃仁勳遭指控有多名員工婚外情，並被捲入晶片走私中國的調查；節目提到他曾辭職約11天後復任，國會作證也被形容為尖銳。",
+          "節目主持人認為輝達營運高度依賴黃仁勳個人，董事會應建立接班與組織結構，但目前資料未提到已做出改變。",
+          "節目提到輝達在7月與10月季度的營收都翻倍成長，當季營收超過1,150億美元、獲利超過650億美元。",
+          "記憶體短缺推高筆電、手機、遊戲機與掌機的價格，主持人預期短期內不會回落；PlayStation Pro 與香港的 PS5 價格也被提及偏高。",
+          "2027年Apple預計推出iPhone 18、iPhone 18E、MacBook Neo與新款低階iPad等產品，節目也提到智慧眼鏡、AirPods with cameras與居家機器人等新品方向，但其中多為主持人的預期與討論。",
+          "節目主持人對智慧眼鏡的隱私疑慮與殺手級應用看法不一，Chris Welch認為目前仍缺乏明確的殺手級應用。"
+        ],
+        "tickers": [
+          {
+            "name": "NVDA 輝達",
+            "context": "節目提到其營收翻倍、獲利大增，同時黃仁勳遭指控有婚外情、涉及晶片走私調查並出席國會作證；主持人對董事會的組織治理提出批評。",
+            "stance": "neutral",
+            "category": "AI 晶片"
+          },
+          {
+            "name": "AAPL 蘋果",
+            "context": "節目預期2027年推出iPhone 18、18E、MacBook Neo、AirPods with cameras與居家機器人等產品，並討論價格與產品定位，多屬預期與看法。",
+            "stance": "neutral",
+            "category": "消費電子"
+          },
+          {
+            "name": "META Meta",
+            "context": "節目提到其Muse AI產品獲得好評，也被視為AI代理的重要案例，屬於產品評價而非股價看法。",
+            "stance": "neutral",
+            "category": "AI 代理"
+          },
+          {
+            "name": "GOOGL Alphabet",
+            "context": "節目提到Google的新款智慧眼鏡正在測試，主持人對外觀與隱私疑慮有所討論。",
+            "stance": "neutral",
+            "category": "智慧眼鏡"
+          },
+          {
+            "name": "MSFT 微軟",
+            "context": "節目認為Xbox在遊戲硬體上缺乏明確的產品故事，主持人建議可考慮降價吸引玩家。",
+            "stance": "neutral",
+            "category": "遊戲機 Xbox"
+          },
+          {
+            "name": "三星電子 005930",
+            "context": "節目提到三星在AI週期中受惠，也提到其手機在相機表現上被部分中國品牌超越。",
+            "stance": "neutral"
+          },
+          {
+            "name": "索尼 6758",
+            "context": "節目提到PlayStation Pro為GTA 6最佳平台，但新機供應吃緊，部分地區透過整修機預購。",
+            "stance": "neutral",
+            "category": "遊戲機 PlayStation"
+          },
+          {
+            "name": "TSLA 特斯拉",
+            "context": "節目只在比較中提到馬斯克希望特斯拉成就被視為他個人成就，未涉及其營運看法。",
+            "stance": "neutral"
+          },
+          {
+            "name": "AMZN 亞馬遜",
+            "context": "節目在居家安全與隱私比較中被提及，主持人認為蘋果在隱私上可能優於亞馬遜與Google。",
+            "stance": "neutral"
+          },
+          {
+            "name": "QCOM 高通",
+            "context": "節目提到其過去在CES展示的智慧眼鏡原型，外型笨重，與現今產品形成對比。",
+            "stance": "neutral",
+            "category": "智慧眼鏡"
+          },
+          {
+            "name": "FOX 福斯傳媒",
+            "context": "節目提到Roku目前由福斯持有，但未進一步討論其業務。",
+            "stance": "neutral"
+          },
+          {
+            "name": "ROKU Roku",
+            "context": "節目提到其裝置價格高於合理水準，反映整體硬體漲價趨勢。",
+            "stance": "neutral",
+            "category": "電視串流裝置"
+          }
+        ],
+        "themes": [
+          "AI 晶片與輝達的組織治理風險",
+          "記憶體短缺推升消費電子價格",
+          "遊戲硬體價格與主機供應吃緊",
+          "Apple 2027年產品規劃與價格定位",
+          "智慧眼鏡的隱私與社會接受度",
+          "AI 代理與Siri的競爭"
+        ],
+        "risks": [
+          "輝達創辦人兼執行長遭指控的婚外情與晶片走私調查，可能持續引發國會作證與監管壓力。",
+          "記憶體供應短缺若持續，消費電子產品價格可能維持高檔，影響銷量與需求。",
+          "智慧眼鏡與居家安全產品可能面臨隱私疑慮與社會接受度的挑戰。",
+          "Apple 若無法及時推出具競爭力的AI代理，可能在AI功能上落後。"
+        ],
+        "market_view": "節目主持人普遍認為記憶體短缺在短期內難以緩解，消費電子與遊戲硬體價格可能持續偏高；AI 硬體需求仍強勁，但輝達的治理與監管風險被視為重要變數。",
+        "sentiment": "bearish",
+        "sentiment_reason": "主持人認為輝達的治理問題與國會作證將持續拖累營運，且記憶體短缺使消費硬體價格短期難以回落。",
+        "portfolio_advice": "",
+        "type": "industry_research",
+        "title": "Weekend Listen: Power On Previews Apple’s Big 2027 + Recaps The Biggest Tech Stories of 2026",
+        "source": "Bloomberg Tech",
+        "date": "2026-12-26",
+        "guid": "f93355db-c782-42dd-a5dc-b5230167edd9",
+        "source_url": "https://omny.fm/shows/power-on-with-mark-gurman/previewing-apple-s-big-2027-recapping-the-biggest-tech-stories-of-2026",
+        "basis": "官方逐字稿",
+        "auto": true,
+        "quotes": []
+      }
+    },
+    {
       "id": 1798512409096,
       "title": "All-In Podcast｜Hugging Face CEO: Inside the OpenAI Hack, Selling to Nvidia & Fighting for Open Source",
       "created_at": "2026-12-29T02:46:49.096Z",

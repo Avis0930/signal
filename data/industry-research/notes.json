@@ -141,33 +141,6 @@
             "context": "節目提到PlayStation Pro為GTA 6最佳平台，但新機供應吃緊，部分地區透過整修機預購。",
             "stance": "neutral",
             "category": "遊戲機 PlayStation"
-          },
-          {
-            "name": "TSLA 特斯拉",
-            "context": "節目只在比較中提到馬斯克希望特斯拉成就被視為他個人成就，未涉及其營運看法。",
-            "stance": "neutral"
-          },
-          {
-            "name": "AMZN 亞馬遜",
-            "context": "節目在居家安全與隱私比較中被提及，主持人認為蘋果在隱私上可能優於亞馬遜與Google。",
-            "stance": "neutral"
-          },
-          {
-            "name": "QCOM 高通",
-            "context": "節目提到其過去在CES展示的智慧眼鏡原型，外型笨重，與現今產品形成對比。",
-            "stance": "neutral",
-            "category": "智慧眼鏡"
-          },
-          {
-            "name": "FOX 福斯傳媒",
-            "context": "節目提到Roku目前由福斯持有，但未進一步討論其業務。",
-            "stance": "neutral"
-          },
-          {
-            "name": "ROKU Roku",
-            "context": "節目提到其裝置價格高於合理水準，反映整體硬體漲價趨勢。",
-            "stance": "neutral",
-            "category": "電視串流裝置"
           }
         ],
         "themes": [

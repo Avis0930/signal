@@ -66,6 +66,7 @@ const SYSTEM = `你是投資筆記整理助手。把使用者提供的資料整�
 - stance／sentiment：資料對股價或營運前景有明確多空看法才填 bullish 或 bearish，否則一律 neutral。公司公關稿、ESG、得獎、合作消息都是 neutral。
 - 不要把個別公司的漲跌說成整個類股；漲跌說法以收盤資料為準，資料彼此矛盾時照實寫出兩邊。
 - 爭議、醜聞、調查只寫資料中的說法與目前進度，尚未證實的要寫「據報導」或「遭指控」。
+- 主詞要和原文一致：誰提告、誰指控、誰預測，不可換成別的機構或公司。
 - 英文產品名以外的字詞都翻成中文。
 - sentiment_reason：一句話。
 - portfolio_advice：只在資料本身有提到操作或觀察重點時才寫，用「核心配置」「衛星部位」稱呼，不寫任何個人資產金額；沒有就填空字串。
@@ -76,7 +77,16 @@ let client;
 const usage = { calls: 0, input: 0, output: 0 };
 let claudeFailed = false; // 金鑰失效、額度用完這類問題要讓 workflow 亮紅燈
 async function ask(task, data) {
-  try { return await askOnce(task, data); } catch (err) { claudeFailed = true; throw err; }
+  try {
+    const draft = await askOnce(task, data);
+    // 第二次對照原文校正：初稿偶爾會把主詞或機構張冠李戴
+    return await askOnce(`${task}
+
+下面 <draft> 是初稿。逐句對照 <data> 檢查「誰做了什麼」、公司與代號、數字、日期、漲跌方向；寫錯的改正，資料裡找不到依據的刪掉，其他保持原樣，回傳完整筆記。
+<draft>
+${JSON.stringify(draft)}
+</draft>`, data);
+  } catch (err) { claudeFailed = true; throw err; }
 }
 async function askOnce(task, data) {
   client ??= new Anthropic({ maxRetries: 4 });
@@ -85,7 +95,7 @@ async function askOnce(task, data) {
     model: MODEL,
     max_tokens: 16000,
     system: SYSTEM,
-    output_config: { effort: 'low', format: jsonSchemaOutputFormat(SCHEMA) },
+    output_config: { effort: 'medium', format: jsonSchemaOutputFormat(SCHEMA) },
     messages: [{ role: 'user', content: `${task}\n\n<data>\n${data.slice(0, MAX_CHARS)}\n</data>` }],
   });
   usage.calls++;

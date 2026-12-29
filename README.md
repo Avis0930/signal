@@ -98,7 +98,8 @@ Flex Message 卡片，內容：📊 市場（最新一集、情緒與原因、�
 
 | 來源 | 內容 | 說明 |
 |---|---|---|
-| 財報狗、財經M平方、All-In、定錨 Podcast | 節目說明 | 只有主題大綱，不是完整內容 |
+| M平方部落格、Stratechery | RSS 內文 | 最新一篇 600 字以上的公開文章；付費文預覽、公告略過 |
+| 定錨 Podcast | 節目說明 | 2026-07 後沒更新，超過一週的不處理 |
 | Bloomberg Tech | 官方逐字稿 | RSS 內附 |
 | Fed、SEC、Semafor Business、鉅亨網 | 標題與摘要 | 每天合併成一篇「每日新聞」 |
 | 社工日常知識庫 Excel | 節目條目 | 檔名集數比現有最新集數新才匯入，存成 podcast |
@@ -106,7 +107,7 @@ Flex Message 卡片，內容：📊 市場（最新一集、情緒與原因、�
 - 用 `claude-haiku-5-5` 整理，存成 `industry_research`；增減來源改 `scripts/collect.mjs` 最上面的清單。
 - 每個 Podcast 只看最新一集，處理過的以 `analysis.guid` 判斷，不會重複花錢。
 - 只存自己的摘要與來源連結，不存原文。
-- 沒有做：Threads（沒有 RSS）、YouTube 字幕（會擋雲端 IP，改用同節目的 Podcast RSS）、X（API 按則收費）。
+- 沒有做：Threads（沒有 RSS）、YouTube 字幕（2026-12-29 實測：GitHub 主機抓財經皓角被 YouTube 擋；老王愛說笑整個頻道沒有字幕）、X（API 按則收費）。
 - 本機試跑：`npm run collect:dry`
 
 ## 本機

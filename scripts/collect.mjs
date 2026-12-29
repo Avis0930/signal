@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// 每日資料源抓取：Podcast 最新一集、每日新聞、社工 Excel 新集數 → Claude Haiku 整理 → data/
+// 每日資料源抓取：Podcast 最新一集、部落格最新文章、每日新聞、社工 Excel 新集數 → Claude Haiku 整理 → data/
 //
 //   npm run collect:dry   只抓取並列出會處理什麼，不呼叫 Claude、不寫檔
 //
@@ -17,17 +17,20 @@ const { PROMPT_PODCAST } = createRequire(import.meta.url)('../prompts.js');
 const MODEL     = process.env.COLLECT_MODEL || 'claude-haiku-5-5';
 const DRY       = process.argv.includes('--dry-run');
 const DAY       = 86400000;
-const MAX_AGE   = 7 * DAY;     // 超過一週的集數不補
+const MAX_AGE   = Number(process.env.COLLECT_MAX_AGE_DAYS || 7) * DAY; // 超過一週的不補
 const MAX_CHARS = 120000;      // 單次輸入上限（避免超過 Haiku 10 萬 token 的加價門檻）
 const NEWS_HOUR = 5;           // 台灣時間幾點之後才整理當日新聞
+const MIN_POST  = 600;         // 部落格文章低於這個字數多半是公告或付費文預覽，不整理
 const MAX_EXCEL = 5;           // Excel 單次最多匯入幾集
 
 const PODCASTS = [
-  { source: '財報狗',         url: 'https://feed.firstory.me/rss/user/clcftm46z000201z45w1c47fi' },
   { source: '定錨產業筆記',   url: 'https://feeds.soundon.fm/podcasts/06e16cf5-5b45-4863-bcdf-9343aa584f73.xml' },
-  { source: '財經M平方',      url: 'https://feeds.soundon.fm/podcasts/d2aab16c-3a70-4023-b52b-e50f07852ecd.xml' },
-  { source: 'All-In Podcast', url: 'https://rss.libsyn.com/shows/254861/destinations/1928300.xml' },
   { source: 'Bloomberg Tech', url: 'https://www.omnycontent.com/d/playlist/e73c998e-6e60-432f-8610-ae210140c5b1/41764a4f-fc64-4e11-89ba-ae7c0030ab5e/9caafc41-289c-4115-995d-ae7c0030ab75/podcast.rss' },
+];
+// only：只收這些分類；skip：略過這些分類
+const BLOGS = [
+  { source: 'M平方部落格', url: 'https://www.macromicro.me/feed' },
+  { source: 'Stratechery', url: 'https://stratechery.com/feed/', only: ['Articles', 'Interviews'], skip: ['Year in Review'] },
 ];
 const NEWS = [
   { source: 'Fed',              max: 10, url: 'https://www.federalreserve.gov/feeds/press_all.xml' },
@@ -141,6 +144,26 @@ async function podcast({ source, url }, now) {
   return { added: `${source}｜${ep.title}` };
 }
 
+// ── 部落格：每個來源只看最新一篇夠長的文章 ───────────────────────────────────
+async function blog({ source, url, only, skip }, now) {
+  const post = (await readFeed(url)).find(p => p.text.length >= MIN_POST
+    && (!only || p.categories.some(c => only.includes(c)))
+    && !p.categories.some(c => skip?.includes(c)));
+  if (!post) return '沒有夠長的公開文章';
+  if (now - post.date > MAX_AGE) return `最新一篇完整文章是 ${twDate(post.date)}，超過一週，略過`;
+  if (seenGuids().has(post.guid)) return '沒有新文章';
+  if (DRY) return `會整理「${post.title}」（${post.text.length} 字）`;
+
+  const note = await ask(
+    `這是「${source}」${twDate(post.date)} 的文章，內容來自 RSS，可能只是節錄；文章沒講完的部分不要自己補結論。課程、訂閱、優惠碼、活動宣傳一律略過。`,
+    `標題：${post.title}\n\n${post.text}`);
+  save(PATHS.industry, `${source}｜${post.title}`, {
+    ...note, type: 'industry_research', title: post.title, source, date: twDate(post.date),
+    guid: post.guid, source_url: post.link, basis: 'RSS 內文', auto: true,
+  });
+  return { added: `${source}｜${post.title}` };
+}
+
 // ── 每日新聞：四個來源合併成一篇 ─────────────────────────────────────────────
 async function news(now) {
   const guid = `news-${twDate(now)}`;
@@ -212,6 +235,7 @@ const now  = Date.now();
 const jobs = [
   ['社工 Excel', excel],
   ...PODCASTS.map(p => [p.source, () => podcast(p, now)]),
+  ...BLOGS.map(b => [b.source, () => blog(b, now)]),
   ['每日新聞', () => news(now)],
 ];
 const added = [], errors = [], lines = [];
